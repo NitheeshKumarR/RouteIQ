@@ -1,0 +1,30 @@
+# Frontend
+routeiq-ui/node_modules/
+routeiq-ui/dist/
+routeiq-ui/.env
+routeiq-ui/.env.*
+!routeiq-ui/.env.example
+
+# Backend
+routeiq/target/
+*.class
+*.jar
+*.war
+
+# IDE files
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+.sts4-cache/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# OS files
+.DS_Store
+Thumbs.db
