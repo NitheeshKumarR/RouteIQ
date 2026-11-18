@@ -1,0 +1,14 @@
+# Copy this file to application-local.properties, then add it as an active profile:
+# Run -> Run Configurations -> Environment: SPRING_PROFILES_ACTIVE=local
+
+spring.datasource.url=jdbc:postgresql://ep-quiet-base-be7jni75-pooler.c-9.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+spring.datasource.username=neondb_owner
+spring.datasource.password=YOUR_ACTUAL_NEON_PASSWORD
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+spring.jpa.open-in-view=false
+
+spring.datasource.hikari.maximum-pool-size=5
+spring.datasource.hikari.minimum-idle=1
