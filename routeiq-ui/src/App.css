@@ -1,0 +1,461 @@
+/* Driver dashboard */
+.driver-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #1d2f58;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 82px;
+  padding: 0 22px;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 8px;
+  background: #2c67b7;
+  color: #fff;
+}
+
+.driver-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px 14px;
+}
+
+.nav-item,
+.logout-button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 47px;
+  border: 0;
+  border-radius: 8px;
+  color: #eef3ff;
+  background: transparent;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.nav-item {
+  padding: 0 16px;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: #347dd5;
+  color: #fff;
+}
+
+.logout-button {
+  width: calc(100% - 28px);
+  margin: auto 14px 20px;
+  padding: 0 16px;
+  cursor: pointer;
+}
+
+.driver-main {
+  padding: 28px 32px 36px;
+  background: #f7f9fe;
+}
+
+.driver-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  margin-bottom: 18px;
+}
+
+.driver-header h1 {
+  margin: 0;
+  color: #172b66;
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.driver-header p {
+  margin: 7px 0 0;
+  color: #4d618e;
+}
+
+.driver-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #263965;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.online-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 2px;
+  color: #16a56d;
+  font-weight: 500;
+}
+
+.online-status i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #40d69a;
+}
+
+.vehicle-id,
+.driver-profile {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(27 55 112 / 4%);
+}
+
+.vehicle-id {
+  gap: 9px;
+  padding: 0 14px;
+  border: 0;
+  color: #1e3d7c;
+  background: #edf4ff;
+}
+
+.driver-profile {
+  gap: 9px;
+  padding: 5px 10px 5px 5px;
+  border: 0;
+  font-weight: 600;
+}
+
+.profile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #3f68a7;
+  background: #eaf1fb;
+}
+
+.chevron {
+  margin-left: 3px;
+  color: #53658d;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  min-height: 98px;
+  padding: 16px;
+  gap: 15px;
+}
+
+.stat-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #1a2d61;
+}
+
+.stat-card strong {
+  font-size: 1rem;
+}
+
+.stat-card b {
+  font-size: 1.12rem;
+  color: #52658a;
+}
+
+.assignment-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.content-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: #172b66;
+  font-size: 1rem;
+}
+
+.assignments-card,
+.route-card,
+.activity-card,
+.performance-card {
+  min-height: 286px;
+}
+
+.assignments-card .card-header a {
+  color: #3c7fe7;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.empty-state,
+.small-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #53658d;
+  text-align: center;
+}
+
+.empty-state {
+  height: 229px;
+}
+
+.empty-box {
+  margin-bottom: 10px;
+  color: #8cb6ff;
+}
+
+.empty-state strong {
+  color: #172b66;
+  font-size: 1.05rem;
+}
+
+.empty-state p {
+  margin: 7px 0 0;
+  font-size: 0.86rem;
+}
+
+.route-pin {
+  color: #71a8fa;
+}
+
+.route-empty p {
+  margin-top: 14px;
+  color: #5d7198;
+}
+
+.bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.small-empty-state {
+  height: 190px;
+  color: #a1b1ce;
+  font-size: 0.84rem;
+}
+
+.small-empty-state p {
+  margin: 10px 0 0;
+  color: #53658d;
+}
+
+.period-button {
+  border: 0;
+  background: transparent;
+  color: #53658d;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.performance-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  height: 70px;
+  color: #83aff8;
+}
+
+.performance-bars i {
+  width: 20px;
+  border-radius: 5px 5px 2px 2px;
+  background: #bad2fb;
+}
+
+.performance-bars i:nth-child(1) { height: 24px; }
+.performance-bars i:nth-child(2) { height: 33px; }
+.performance-bars i:nth-child(3) { height: 44px; }
+.performance-bars i:nth-child(4) { height: 55px; }
+.performance-bars i:nth-child(5) { height: 68px; }
+
+.disruption-card {
+  min-height: 286px;
+  position: relative;
+  overflow: hidden;
+  background: #eef4ff;
+}
+
+.disruption-card::after {
+  content: "";
+  position: absolute;
+  right: -35px;
+  bottom: -20px;
+  width: 180px;
+  height: 130px;
+  border-radius: 50%;
+  background: #e3ecfb;
+}
+
+.disruption-copy {
+  position: relative;
+  z-index: 2;
+  padding: 22px 20px;
+}
+
+.disruption-copy h2 {
+  margin-bottom: 16px;
+  color: #172b66;
+}
+
+.disruption-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 31px;
+  height: 31px;
+  color: #1b69ee;
+}
+
+.disruption-copy p {
+  margin: 0 0 16px;
+  color: #53658d;
+  font-size: 0.86rem;
+}
+
+.report-button {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 0.86rem;
+}
+
+.disruption-illustration {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  z-index: 1;
+  color: #75a8ee;
+}
+
+.truck-art {
+  display: block;
+  transform: scaleX(-1);
+}
+
+@media (max-width: 1100px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bottom-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .disruption-card {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 900px) {
+  .driver-main {
+    padding: 20px;
+  }
+
+  .driver-header {
+    align-items: flex-start;
+  }
+
+  .vehicle-id,
+  .online-status {
+    display: none;
+  }
+
+  .brand {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .brand > span:last-child,
+  .nav-item span,
+  .logout-button span {
+    display: none;
+  }
+
+  .nav-item,
+  .logout-button {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .logout-button {
+    width: 48px;
+    margin-left: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .driver-sidebar {
+    min-height: auto;
+  }
+
+  .brand {
+    height: 58px;
+  }
+
+  .driver-nav {
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 8px;
+  }
+
+  .nav-item {
+    width: 48px;
+  }
+
+  .logout-button {
+    display: none;
+  }
+
+  .driver-header-actions {
+    display: none;
+  }
+
+  .stat-grid,
+  .assignment-grid,
+  .bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .disruption-card {
+    grid-column: auto;
+  }
+
+  .assignments-card,
+  .route-card {
+    min-height: 250px;
+  }
+}
