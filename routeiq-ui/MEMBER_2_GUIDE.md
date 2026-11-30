@@ -1,4 +1,4 @@
-﻿# RouteIQ - Member 2 frontend
+# RouteIQ - Member 2 frontend
 
 ## Start the app
 
@@ -36,13 +36,13 @@ For a production build, run `npm.cmd run build`.
 
 ## Demo walkthrough
 
-1. Open My Orders and select either of Nitheesh Kumar's shipments.
+1. Open My Orders and select Priya's shipment.
 2. Search for Chennai or a tracking ID, then try the Delivered status filter.
 3. Open Parcel Management to see all six sample parcels.
 4. Select RIQ-102402 to explain the breakdown and its tracking history.
 5. Edit that parcel's status to In transit to simulate the parcel update after manager approval. This does not run the reassignment algorithm.
 6. Check that the tracking ID remains unchanged and a new history entry appears.
-7. Create a parcel and refresh to demonstrate persistence. Use recipient Nitheesh Kumar to include it in this demo customer's My Orders view.
+7. Create a parcel and refresh to demonstrate persistence. Use recipient Priya to include it in this demo customer's My Orders view.
 8. Open Analytics and switch time windows.
 
 ## Backend handoff - proposed contract, agree as a team first
@@ -71,4 +71,4 @@ Do not present the map as GPS: it is an explicitly labelled illustrative SVG. Ac
 
 ## Verification
 
-TypeScript compilation and Vite production build were run. No browser automation was available in this environment; use the demo walkthrough for visual and interaction review.
+TypeScript compilation, Vite production build and ESLint pass. Automated Chrome checks verified parcel creation, edits, status history, cancellation, persistence after reload, migration of the previous demo account to Priya, combined search/status filters, analytics periods and responsive navigation, with no browser runtime errors. Open screenshots/member-2/index.html for all 18 desktop and mobile screenshots.

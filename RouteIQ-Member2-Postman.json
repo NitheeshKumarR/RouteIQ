@@ -1,0 +1,173 @@
+{
+  "info": {
+    "_postman_id": "routeiq-member2-v1",
+    "name": "RouteIQ – Parcel & Customer Management (Member 2)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",     "value": "http://localhost:8080",    "type": "string" },
+    { "key": "token",       "value": "PASTE_JWT_HERE",           "type": "string" },
+    { "key": "adminToken",  "value": "PASTE_ADMIN_JWT_HERE",     "type": "string" },
+    { "key": "parcelId",    "value": "1",                        "type": "string" },
+    { "key": "trackingId",  "value": "RIQ-XXXXXXXX",             "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register customer",
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"manisha@test.com\",\n  \"password\": \"Test1234\",\n  \"fullName\": \"Manisha Devi\",\n  \"role\": \"CUSTOMER\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login customer",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));", "const r = pm.response.json(); pm.collectionVariables.set('token', r.token);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"manisha@test.com\",\n  \"password\": \"Test1234\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Register admin",
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@routeiq.com\",\n  \"password\": \"Admin1234\",\n  \"fullName\": \"RouteIQ Admin\",\n  \"role\": \"ADMIN\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login admin",
+          "event": [{ "listen": "test", "script": { "exec": ["const r = pm.response.json(); pm.collectionVariables.set('adminToken', r.token);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@routeiq.com\",\n  \"password\": \"Admin1234\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parcels",
+      "item": [
+        {
+          "name": "Create parcel",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Created 201', () => pm.response.to.have.status(201));", "const r = pm.response.json(); pm.collectionVariables.set('parcelId', r.id); pm.collectionVariables.set('trackingId', r.trackingId);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],
+            "body": { "mode": "raw", "raw": "{\n  \"recipientName\": \"Priya Sharma\",\n  \"recipientPhone\": \"9876543210\",\n  \"deliveryStreet\": \"18, Indiranagar, 100 Feet Road\",\n  \"deliveryCity\": \"Bengaluru\",\n  \"deliveryState\": \"Karnataka\",\n  \"deliveryPostal\": \"560038\",\n  \"deliveryCountry\": \"India\",\n  \"weightKg\": 2.5,\n  \"description\": \"Electronics – handle with care\",\n  \"deadline\": \"2027-01-15T18:30:00Z\"\n}" },
+            "url": "{{baseUrl}}/api/parcels"
+          }
+        },
+        {
+          "name": "My orders (customer)",
+          "request": {
+            "method": "GET",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{baseUrl}}/api/customer/me/parcels"
+          }
+        },
+        {
+          "name": "Get parcel by ID",
+          "request": {
+            "method": "GET",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{baseUrl}}/api/parcels/{{parcelId}}"
+          }
+        },
+        {
+          "name": "Track by tracking ID (public)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tracking/{{trackingId}}"
+          }
+        },
+        {
+          "name": "Edit parcel",
+          "request": {
+            "method": "PUT",
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],
+            "body": { "mode": "raw", "raw": "{\n  \"recipientName\": \"Priya S.\",\n  \"recipientPhone\": \"9876543210\",\n  \"deliveryStreet\": \"18, Indiranagar, 100 Feet Road\",\n  \"deliveryCity\": \"Bengaluru\",\n  \"deliveryState\": \"Karnataka\",\n  \"deliveryPostal\": \"560038\",\n  \"deliveryCountry\": \"India\",\n  \"weightKg\": 2.5,\n  \"deadline\": \"2027-01-20T18:30:00Z\"\n}" },
+            "url": "{{baseUrl}}/api/parcels/{{parcelId}}"
+          }
+        },
+        {
+          "name": "Cancel parcel",
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{baseUrl}}/api/parcels/{{parcelId}}/cancel?reason=Customer+requested+cancellation"
+          }
+        },
+        {
+          "name": "Admin – all parcels search",
+          "request": {
+            "method": "GET",
+            "header": [{"key":"Authorization","value":"Bearer {{adminToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/parcels?status=CREATED&query=&page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","parcels"],
+              "query": [
+                {"key":"status","value":"CREATED"},
+                {"key":"query","value":""},
+                {"key":"page","value":"0"},
+                {"key":"size","value":"20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update status (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{adminToken}}"}],
+            "body": { "mode": "raw", "raw": "{\n  \"newStatus\": \"ASSIGNED\",\n  \"description\": \"Assigned to driver Arjun R.\",\n  \"source\": \"SYSTEM\"\n}" },
+            "url": "{{baseUrl}}/api/parcels/{{parcelId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation tests",
+      "item": [
+        {
+          "name": "Create – missing recipient (expect 400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400 validation error', () => pm.response.to.have.status(400));", "pm.test('fieldErrors present', () => pm.expect(pm.response.json()).to.have.property('fieldErrors'));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],
+            "body": { "mode": "raw", "raw": "{\n  \"recipientName\": \"\",\n  \"deliveryStreet\": \"Some street\",\n  \"deliveryCity\": \"Chennai\",\n  \"weightKg\": 1,\n  \"deadline\": \"2027-01-15T18:30:00Z\"\n}" },
+            "url": "{{baseUrl}}/api/parcels"
+          }
+        },
+        {
+          "name": "Track unknown ID (expect 404)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('404 not found', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tracking/RIQ-ZZZZZZZZ"
+          }
+        },
+        {
+          "name": "Customer accesses other's parcel (expect 403)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('403 forbidden', () => pm.response.to.have.status(403));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "GET",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}],
+            "url": "{{baseUrl}}/api/parcels/999999"
+          }
+        }
+      ]
+    }
+  ]
+}
