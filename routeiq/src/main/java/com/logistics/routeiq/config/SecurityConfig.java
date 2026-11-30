@@ -48,7 +48,9 @@ public class SecurityConfig {
 				.csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/**"))
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
 				.authorizeHttpRequests(authorize -> authorize
-						.requestMatchers("/api/auth/signup", "/api/auth/login", "/error").permitAll()
+						.requestMatchers("/api/auth/signup", "/api/auth/login", "/api/auth/logout", "/error").permitAll()
+						.requestMatchers("/api/dispatch/**", "/api/clusters/**", "/api/assignments/**", "/api/routes/**")
+						.hasRole("ADMIN")
 						.anyRequest().authenticated());
 		return http.build();
 	}

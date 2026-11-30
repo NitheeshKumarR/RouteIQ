@@ -45,3 +45,10 @@ export async function signup(data: SignupData): Promise<User> {
   }
   return await response.json() as User
 }
+
+export async function logout(): Promise<void> {
+  await fetch('/api/auth/logout', {
+    method: 'POST',
+    credentials: 'include',
+  })
+}

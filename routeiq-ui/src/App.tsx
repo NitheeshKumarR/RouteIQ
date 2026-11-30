@@ -6,6 +6,8 @@ import { UserManagementPage } from './pages/admin/UserManagementPage'
 import { ProfilePage } from './pages/user/ProfilePage'
 import { SettingsPage } from './pages/user/SettingsPage'
 import { HomePage } from './pages/public/HomePage'
+import { AdminDashboard } from './dispatch'
+import { logout } from './services/authApi'
 import type { AccountType, User } from './types/user'
 
 type Screen = 'home' | 'login' | 'signup' | 'profile' | 'settings' | 'admin'
@@ -26,7 +28,10 @@ function App() {
     return <LoginPage
       accountType={accountType}
       onAccountTypeChange={setAccountType}
-      onAuthenticated={(authenticatedUser) => { setUser(authenticatedUser); setScreen('profile') }}
+      onAuthenticated={(authenticatedUser) => {
+        setUser(authenticatedUser)
+        setScreen(authenticatedUser.role === 'ADMIN' ? 'admin' : 'profile')
+      }}
       onSignup={() => setScreen('signup')}
     />
   }
@@ -44,6 +49,19 @@ function App() {
   if (!user) {
     setScreen('login')
     return null
+  }
+
+  if (user.role === 'ADMIN' && screen === 'admin') {
+    return (
+      <AdminDashboard
+        onLogout={() => {
+          void logout()
+          setUser(null)
+          setAccountType('admin')
+          setScreen('login')
+        }}
+      />
+    )
   }
 
   return (

@@ -8,7 +8,9 @@ import com.logistics.routeiq.repository.UserRepository;
 import com.logistics.routeiq.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -17,10 +19,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -45,6 +47,16 @@ public class AuthController {
 	@PostMapping("/signup")
 	public ResponseEntity<UserResponse> signup(@Valid @RequestBody SignupRequest request) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
+	}
+
+	@PostMapping("/logout")
+	public ResponseEntity<Map<String, String>> logout(HttpServletRequest httpRequest) {
+		SecurityContextHolder.clearContext();
+		HttpSession session = httpRequest.getSession(false);
+		if (session != null) {
+			session.invalidate();
+		}
+		return ResponseEntity.ok(Map.of("message", "Logged out"));
 	}
 
 	@PostMapping("/login")

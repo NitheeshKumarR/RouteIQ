@@ -70,7 +70,13 @@ export function LoginPage({ onAuthenticated, onSignup, accountType, onAccountTyp
         <button className="button button-primary auth-submit" type="submit" disabled={loading}>
           {loading ? 'Signing in...' : 'Sign in'}
         </button>
-        {accountType === 'admin' && <p className="demo-hint">Use the provisioned RouteIQ admin credentials.</p>}
+        {accountType === 'admin' && (
+          <p className="demo-hint">
+            Admin username/email: <strong>admin</strong> or <strong>admin@routeiq.com</strong>
+            <br />
+            Password: <strong>RouteIQAdmin!2026</strong>
+          </p>
+        )}
       </form>
     </AuthLayout>
   )
