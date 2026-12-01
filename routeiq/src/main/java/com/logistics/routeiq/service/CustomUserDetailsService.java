@@ -24,7 +24,7 @@ public class CustomUserDetailsService implements UserDetailsService {
 	public UserDetails loadUserByUsername(String identifier) throws UsernameNotFoundException {
 		if (AdminAccount.USERNAME.equalsIgnoreCase(identifier) || AdminAccount.EMAIL.equalsIgnoreCase(identifier)) {
 			return org.springframework.security.core.userdetails.User.withUsername(AdminAccount.USERNAME)
-					.password(passwordEncoder.encode(AdminAccount.PASSWORD))
+					.password(passwordEncoder.encode(AdminAccount.getPassword()))
 					.authorities("ROLE_ADMIN")
 					.build();
 		}
@@ -33,10 +33,12 @@ public class CustomUserDetailsService implements UserDetailsService {
 				.or(() -> userRepository.findByEmailIgnoreCase(identifier))
 				.orElseThrow(() -> new UsernameNotFoundException("Invalid username or password"));
 
+		boolean suspended = !user.isEnabled() || "SUSPENDED".equalsIgnoreCase(user.getAccountStatus());
+
 		return org.springframework.security.core.userdetails.User.withUsername(user.getUsername())
 				.password(user.getPasswordHash())
 				.authorities("ROLE_" + user.getRole().name())
-				.disabled(!user.isEnabled())
+				.disabled(suspended)
 				.build();
 	}
 }

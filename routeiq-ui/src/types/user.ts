@@ -1,4 +1,4 @@
-export type UserRole = 'USER' | 'DRIVER' | 'ADMIN'
+export type UserRole = 'CUSTOMER' | 'USER' | 'DRIVER' | 'ADMIN'
 export type AccountType = 'user' | 'driver' | 'admin'
 
 export type User = {
@@ -7,6 +7,13 @@ export type User = {
   email: string
   displayName: string
   role: UserRole
+  accountStatus?: string
+  phoneNumber?: string
+  address?: string
+  driverApprovalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED' | null
+  driverRejectionReason?: string | null
+  createdAt?: string
+  token?: string | null
 }
 
 export type LoginCredentials = {
@@ -21,4 +28,9 @@ export type SignupData = {
   password: string
   displayName: string
   accountType: Exclude<AccountType, 'admin'>
+  licenseNumber?: string
+  licenseExpiryDate?: string
+  phoneNumber?: string
+  address?: string
+  emergencyContact?: string
 }

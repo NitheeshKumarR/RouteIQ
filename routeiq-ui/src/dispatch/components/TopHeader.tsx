@@ -39,49 +39,30 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   const [filter, setFilter] = useState<'ALL' | 'UNREAD' | 'CRITICAL'>('ALL');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Initialize notifications from props or realistic operational dispatch alerts
-  const [notifications, setNotifications] = useState<NotificationItem[]>([
-    {
-      id: 'notif-1',
-      title: 'Vehicle Engine Disruption',
-      message: 'Vehicle TN-01-AB-9082 overheated on Mount Road / Guindy. Replacement driver recommended.',
-      time: '3m ago',
-      severity: 'CRITICAL',
-      read: false,
-      targetNav: 'Reassignment',
-      actionLabel: 'Resolve in Reassignment',
-    },
-    {
-      id: 'notif-2',
-      title: 'Vehicle Near Capacity',
-      message: 'Vehicle TN-07-CD-1120 (David Miller) reached 90% load capacity in Guindy Industrial Zone.',
-      time: '12m ago',
-      severity: 'WARNING',
-      read: false,
-      targetNav: 'Driver Management',
-      actionLabel: 'Inspect Fleet',
-    },
-    {
-      id: 'notif-3',
-      title: 'Route Traffic Delay',
-      message: 'Kathipara Junction traffic congestion adds +18 min estimated delay to Route RT-CHN-103.',
-      time: '24m ago',
-      severity: 'WARNING',
-      read: true,
-      targetNav: 'Dashboard',
-      actionLabel: 'View Live Map',
-    },
-    {
-      id: 'notif-4',
-      title: '2-Opt Route Optimization Ready',
-      message: 'Route RT-CHN-101 optimized with 18.2% mileage reduction (saved 4.8 km & 22 mins).',
-      time: '45m ago',
-      severity: 'INFO',
-      read: true,
-      targetNav: 'Dashboard',
-      actionLabel: 'Review Route',
-    },
-  ]);
+  // Initialize notifications from real backend /api/notifications + alerts
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    import('../../services/apiClient').then(({ apiFetch }) => {
+      apiFetch<Array<{ id: number; title: string; message: string; severity: string; read: boolean; targetRoute?: string; createdAt: string }>>('/api/notifications')
+        .then((items) => {
+          if (!mounted) return;
+          setNotifications(items.map((n) => ({
+            id: `db-${n.id}`,
+            title: n.title,
+            message: n.message,
+            time: new Date(n.createdAt).toLocaleTimeString(),
+            severity: (n.severity as 'CRITICAL' | 'WARNING' | 'INFO') || 'INFO',
+            read: n.read,
+            targetNav: n.targetRoute || 'Reassignment',
+            actionLabel: 'Open',
+          })));
+        })
+        .catch(() => {});
+    });
+    return () => { mounted = false; };
+  }, []);
 
   // Sync backend alerts into notification stream if new ones arrive
   useEffect(() => {

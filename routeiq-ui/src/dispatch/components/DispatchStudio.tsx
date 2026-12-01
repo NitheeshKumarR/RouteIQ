@@ -1,6 +1,18 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { Cluster, Assignment, Route, RouteOptimizationResult, CapacityCheckResponse } from '../types/dispatch.types';
-import { optimizeRoute, checkVehicleCapacity } from '../services/dispatchApi';
+import {
+  autoAssignClusters,
+  checkVehicleCapacity,
+  confirmDispatch,
+  createManualAssignment,
+  fetchClusterDrivers,
+  fetchClusterVehicles,
+  generateClusters,
+  optimizeRoute,
+  optimizeRouteForAssignment,
+  type EligibleDriver,
+  type VehicleFit,
+} from '../services/dispatchApi';
 import { ZapIcon, ScaleIcon, CheckIcon, AlertTriangleIcon } from './Icons';
 
 interface DispatchStudioProps {
@@ -8,6 +20,7 @@ interface DispatchStudioProps {
   assignments: Assignment[];
   routes: Route[];
   onRouteOptimized?: (res: RouteOptimizationResult) => void;
+  onRefresh?: () => void;
   isBackendLive?: boolean;
 }
 
@@ -16,40 +29,132 @@ export const DispatchStudio: React.FC<DispatchStudioProps> = ({
   assignments,
   routes,
   onRouteOptimized,
+  onRefresh,
   isBackendLive = false,
 }) => {
-  const [selectedRouteId, setSelectedRouteId] = useState<number>(routes[0]?.id || 1);
-  const [isOptimizing, setIsOptimizing] = useState<boolean>(false);
+  const [selectedRouteId, setSelectedRouteId] = useState<number>(routes[0]?.id || 0);
+  const [selectedAssignmentId, setSelectedAssignmentId] = useState<number>(assignments[0]?.id || 0);
+  const [selectedClusterId, setSelectedClusterId] = useState<number>(clusters[0]?.id || 0);
+  const [clusterVehicles, setClusterVehicles] = useState<VehicleFit[]>([]);
+  const [clusterDrivers, setClusterDrivers] = useState<EligibleDriver[]>([]);
+  const [manualDriverId, setManualDriverId] = useState<number>(0);
+  const [manualVehicleId, setManualVehicleId] = useState<number>(0);
+
+  const [isBusy, setIsBusy] = useState(false);
+  const [statusMsg, setStatusMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
   const [lastOptResult, setLastOptResult] = useState<RouteOptimizationResult | null>(null);
 
-  // Capacity Check form state
-  const [selectedVehicleId, setSelectedVehicleId] = useState<number>(assignments[0]?.vehicleId || 201);
-  const [addedWeight, setAddedWeight] = useState<number>(150);
-  const [addedVolume, setAddedVolume] = useState<number>(1.5);
+  const [selectedVehicleId, setSelectedVehicleId] = useState<number>(assignments[0]?.vehicleId || 0);
+  const [addedWeight, setAddedWeight] = useState<number>(50);
+  const [addedVolume, setAddedVolume] = useState<number>(0.5);
   const [capacityResult, setCapacityResult] = useState<CapacityCheckResponse | null>(null);
 
-  const handleOptimize = async () => {
-    setIsOptimizing(true);
+  useEffect(() => {
+    if (routes.length > 0 && !selectedRouteId) setSelectedRouteId(routes[0].id);
+    if (assignments.length > 0 && !selectedAssignmentId) setSelectedAssignmentId(assignments[0].id);
+    if (clusters.length > 0 && !selectedClusterId) setSelectedClusterId(clusters[0].id);
+  }, [routes, assignments, clusters, selectedRouteId, selectedAssignmentId, selectedClusterId]);
+
+  useEffect(() => {
+    if (!selectedClusterId) return;
+    Promise.all([
+      fetchClusterVehicles(selectedClusterId).catch(() => []),
+      fetchClusterDrivers(selectedClusterId).catch(() => []),
+    ]).then(([vehs, drvs]) => {
+      setClusterVehicles(vehs);
+      setClusterDrivers(drvs);
+      const fitV = vehs.find((v) => v.fitsCluster);
+      if (fitV) setManualVehicleId(fitV.vehicleId);
+      const availD = drvs.find((d) => !d.busyWithActiveAssignment && d.availabilityStatus === 'AVAILABLE');
+      if (availD) setManualDriverId(availD.driverId);
+    });
+  }, [selectedClusterId]);
+
+  const runAction = async (fn: () => Promise<void>) => {
+    setIsBusy(true);
+    setErrorMsg('');
+    setStatusMsg('');
     try {
-      const result = await optimizeRoute(selectedRouteId);
-      setLastOptResult(result);
-      if (onRouteOptimized) {
-        onRouteOptimized(result);
-      }
+      await fn();
+      onRefresh?.();
+    } catch (e) {
+      setErrorMsg(e instanceof Error ? e.message : 'Operation failed.');
     } finally {
-      setIsOptimizing(false);
+      setIsBusy(false);
     }
   };
 
+  const handleGenerateClusters = () =>
+    runAction(async () => {
+      const res = await generateClusters();
+      setStatusMsg(
+        `DBSCAN Clustering: created ${res.clustersCreated} cluster(s) for ${res.parcelsClustered} parcels.`
+        + (res.needsGeocodingCount > 0 ? ` (${res.needsGeocodingCount} parcel(s) skipped: missing coordinates)` : '')
+      );
+    });
+
+  const handleAutoAssign = () =>
+    runAction(async () => {
+      const created = await autoAssignClusters();
+      setStatusMsg(`Auto-assigned ${created.length} cluster(s) to available drivers & vehicles.`);
+    });
+
+  const handleManualAssign = () =>
+    runAction(async () => {
+      if (!selectedClusterId || !manualDriverId || !manualVehicleId) {
+        throw new Error('Select a cluster, eligible driver, and suitable vehicle.');
+      }
+      const asg = await createManualAssignment({
+        clusterId: selectedClusterId,
+        driverId: manualDriverId,
+        vehicleId: manualVehicleId,
+      });
+      setStatusMsg(`Assigned ${asg.clusterName} to ${asg.driverName} (${asg.vehiclePlate}).`);
+    });
+
+  const handleOptimize = () =>
+    runAction(async () => {
+      if (selectedRouteId) {
+        const result = await optimizeRoute(selectedRouteId);
+        setLastOptResult(result);
+        onRouteOptimized?.(result);
+        setStatusMsg(`Optimized route ${result.routeCode} via Nearest Neighbor + 2-Opt.`);
+      } else if (selectedAssignmentId) {
+        const result = await optimizeRouteForAssignment(selectedAssignmentId);
+        setLastOptResult(result);
+        onRouteOptimized?.(result);
+        setStatusMsg(`Generated optimized route ${result.routeCode}.`);
+      } else {
+        throw new Error('Create an assignment first to optimize its route.');
+      }
+    });
+
+  const handleConfirmDispatch = () =>
+    runAction(async () => {
+      if (!selectedAssignmentId) throw new Error('Select an assignment to confirm dispatch.');
+      const res = await confirmDispatch(selectedAssignmentId);
+      setStatusMsg(`Dispatch confirmed for ${res.assignmentCode} (${res.status}).`);
+    });
+
   const handleCapacityCheck = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await checkVehicleCapacity({
-      vehicleId: selectedVehicleId,
-      addedWeightKg: Number(addedWeight),
-      addedVolumeM3: Number(addedVolume),
-      addedParcelsCount: 4,
-    });
-    setCapacityResult(res);
+    setErrorMsg('');
+    if (!selectedVehicleId) {
+      setErrorMsg('Select a vehicle ID or active assignment vehicle.');
+      return;
+    }
+    try {
+      const res = await checkVehicleCapacity({
+        vehicleId: selectedVehicleId,
+        addedWeightKg: Number(addedWeight),
+        addedVolumeM3: Number(addedVolume),
+        addedParcelsCount: 1,
+      });
+      setCapacityResult(res);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Capacity check failed.');
+    }
   };
 
   return (
@@ -58,7 +163,7 @@ export const DispatchStudio: React.FC<DispatchStudioProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span className="dispatch-studio-badge">Dispatch Optimization Console</span>
           <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>
-            Dispatch & Route Optimization Controls
+            Clustering, Assignment, 2-Opt Routing &amp; Dispatch
           </h2>
         </div>
 
@@ -76,225 +181,128 @@ export const DispatchStudio: React.FC<DispatchStudioProps> = ({
               color: isBackendLive ? '#065F46' : '#92400E',
             }}
           >
-            <span
-              style={{
-                width: 7,
-                height: 7,
-                borderRadius: '50%',
-                backgroundColor: isBackendLive ? '#10B981' : '#F59E0B',
-              }}
-            />
-            {isBackendLive ? 'Backend API: localhost:8080 (Live)' : 'Backend: Standby / Local Mock Mode'}
+            <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: isBackendLive ? '#10B981' : '#F59E0B' }} />
+            {isBackendLive ? 'Backend API: Live' : 'Backend: Offline / No Data'}
           </span>
         </div>
       </div>
 
+      {errorMsg && <div style={{ padding: 10, marginBottom: 10, borderRadius: 8, background: '#FEF2F2', color: '#B91C1C', fontSize: 13 }}>{errorMsg}</div>}
+      {statusMsg && <div style={{ padding: 10, marginBottom: 10, borderRadius: 8, background: '#ECFDF5', color: '#065F46', fontSize: 13 }}>{statusMsg}</div>}
+
       <div className="dispatch-studio-grid">
-        {/* Tool 1: Route Optimization Engine */}
+        {/* Panel 1: Clustering & Route Optimization */}
         <div className="dispatch-panel-box">
           <h3>
             <ZapIcon size={18} color="#2F65F6" />
-            <span>Route Optimization Engine (2-Opt / Clustering)</span>
+            <span>1. DBSCAN Clustering &amp; 2-Opt Route Engine</span>
           </h3>
-          <p style={{ margin: '0 0 12px 0', fontSize: '0.8rem', color: '#64748B' }}>
-            Automated Dispatch: optimize stop delivery order, reduce total transit mileage, and calculate realistic ETAs.
-          </p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+            <button type="button" className="dispatch-btn dispatch-btn-primary" disabled={isBusy} onClick={handleGenerateClusters}>
+              Generate Clusters (DBSCAN)
+            </button>
+            <button type="button" className="dispatch-btn dispatch-btn-secondary" disabled={isBusy || clusters.length === 0} onClick={handleAutoAssign}>
+              Auto-Assign Ready Clusters
+            </button>
+          </div>
 
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12 }}>
-            <select
-              className="dispatch-region-select"
-              value={selectedRouteId}
-              onChange={(e) => setSelectedRouteId(Number(e.target.value))}
-            >
-              {routes.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.routeCode} ({r.zone}) - {r.totalStops} stops
-                </option>
+          {/* Manual Assignment */}
+          {clusters.length > 0 && (
+            <div style={{ padding: 10, background: '#F8FAFC', borderRadius: 8, marginBottom: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <strong style={{ fontSize: 12 }}>Manual Cluster Assignment</strong>
+              <select className="dispatch-region-select" value={selectedClusterId} onChange={(e) => setSelectedClusterId(Number(e.target.value))}>
+                {clusters.map((c) => (
+                  <option key={c.id} value={c.id}>{c.clusterCode} - {c.name} ({c.parcelCount} parcels, {c.status})</option>
+                ))}
+              </select>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <select className="dispatch-region-select" value={manualDriverId} onChange={(e) => setManualDriverId(Number(e.target.value))}>
+                  <option value={0}>Select Eligible Driver</option>
+                  {clusterDrivers.map((d) => (
+                    <option key={d.driverId} value={d.driverId} disabled={d.busyWithActiveAssignment || d.availabilityStatus !== 'AVAILABLE'}>
+                      {d.displayName} ({d.availabilityStatus}{d.busyWithActiveAssignment ? ', Busy' : ''})
+                    </option>
+                  ))}
+                </select>
+                <select className="dispatch-region-select" value={manualVehicleId} onChange={(e) => setManualVehicleId(Number(e.target.value))}>
+                  <option value={0}>Select Suitable Vehicle</option>
+                  {clusterVehicles.map((v) => (
+                    <option key={v.vehicleId} value={v.vehicleId} disabled={!v.fitsCluster}>
+                      {v.registrationNumber} ({v.maxLoadCapacityKg}kg - {v.utilizationPercentage}%{!v.fitsCluster ? ' TOO SMALL' : ''})
+                    </option>
+                  ))}
+                </select>
+                <button type="button" className="dispatch-btn dispatch-btn-primary" disabled={isBusy} onClick={handleManualAssign}>
+                  Assign
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Route Optimization & Dispatch Confirmation */}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <select className="dispatch-region-select" value={selectedAssignmentId} onChange={(e) => setSelectedAssignmentId(Number(e.target.value))}>
+              <option value={0}>Select Assignment</option>
+              {assignments.map((a) => (
+                <option key={a.id} value={a.id}>{a.assignmentCode} - {a.driverName} ({a.status})</option>
               ))}
             </select>
-
-            <button
-              type="button"
-              className="dispatch-btn dispatch-btn-primary"
-              onClick={handleOptimize}
-              disabled={isOptimizing}
-            >
-              {isOptimizing ? 'Calculating 2-Opt...' : 'Run Route Optimization'}
+            <button type="button" className="dispatch-btn dispatch-btn-primary" disabled={isBusy || (!selectedRouteId && !selectedAssignmentId)} onClick={handleOptimize}>
+              Optimize Route (2-Opt)
+            </button>
+            <button type="button" className="dispatch-btn dispatch-btn-secondary" disabled={isBusy || !selectedAssignmentId} onClick={handleConfirmDispatch}>
+              Confirm Dispatch
             </button>
           </div>
 
           {lastOptResult && (
-            <div
-              style={{
-                backgroundColor: '#ECFDF5',
-                border: '1px solid #A7F3D0',
-                borderRadius: 8,
-                padding: '10px 14px',
-                fontSize: '0.8rem',
-                color: '#065F46',
-              }}
-            >
-              <div style={{ fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ marginTop: 10, backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: 8, padding: '10px 14px', fontSize: '0.8rem', color: '#065F46' }}>
+              <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <CheckIcon size={16} color="#047857" />
-                <span>{lastOptResult.routeCode} Successfully Optimized!</span>
+                <span>{lastOptResult.routeCode} Optimized (Haversine Straight-Line Estimate)</span>
               </div>
               <div>
-                Distance: {lastOptResult.originalDistanceKm} km → <strong>{lastOptResult.optimizedDistanceKm} km</strong>{' '}
-                <span style={{ color: '#047857', fontWeight: 600 }}>
-                  (Saved {lastOptResult.distanceSavedKm} km / {lastOptResult.optimizationPercentage}%)
-                </span>
+                Distance: {lastOptResult.originalDistanceKm} km → <strong>{lastOptResult.optimizedDistanceKm} km</strong> (Saved {lastOptResult.distanceSavedKm} km / {lastOptResult.optimizationPercentage}%)
               </div>
-              <div>
-                Estimated transit: {lastOptResult.originalDurationMinutes} mins →{' '}
-                <strong>{lastOptResult.optimizedDurationMinutes} mins</strong> (Saved {lastOptResult.timeSavedMinutes} mins)
-              </div>
-              <div style={{ fontSize: '0.72rem', color: '#047857', marginTop: 4 }}>
-                Algorithm: {lastOptResult.algorithmUsed}
-              </div>
+              <div>Estimated transit: <strong>{lastOptResult.optimizedDurationMinutes} mins</strong></div>
             </div>
           )}
         </div>
 
-        {/* Tool 2: Vehicle Capacity Checker */}
+        {/* Panel 2: Vehicle Capacity Validation */}
         <div className="dispatch-panel-box">
           <h3>
             <ScaleIcon size={18} color="#2F65F6" />
-            <span>Vehicle Capacity Validation (Payload Checks)</span>
+            <span>2. Vehicle Capacity Validation</span>
           </h3>
-          <p style={{ margin: '0 0 12px 0', fontSize: '0.8rem', color: '#64748B' }}>
-            Payload Safety: check weight & volume thresholds before assigning parcels to vehicles.
-          </p>
-
-          <form onSubmit={handleCapacityCheck}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.74rem', color: '#64748B', fontWeight: 600, marginBottom: 3 }}>
-                  Select Vehicle
-                </label>
-                <select
-                  className="dispatch-region-select"
-                  style={{ width: '100%' }}
-                  value={selectedVehicleId}
-                  onChange={(e) => setSelectedVehicleId(Number(e.target.value))}
-                >
-                  {assignments.map((a) => (
-                    <option key={a.id} value={a.vehicleId}>
-                      {a.vehiclePlate} ({a.driverName})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.74rem', color: '#64748B', fontWeight: 600, marginBottom: 3 }}>
-                  Added Payload (kg & m³)
-                </label>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <input
-                    type="number"
-                    style={{ width: '50%', padding: '5px 8px', border: '1px solid #CBD5E1', borderRadius: 6, fontSize: '0.8rem' }}
-                    value={addedWeight}
-                    onChange={(e) => setAddedWeight(Number(e.target.value))}
-                    placeholder="kg"
-                  />
-                  <input
-                    type="number"
-                    step="0.1"
-                    style={{ width: '50%', padding: '5px 8px', border: '1px solid #CBD5E1', borderRadius: 6, fontSize: '0.8rem' }}
-                    value={addedVolume}
-                    onChange={(e) => setAddedVolume(Number(e.target.value))}
-                    placeholder="m³"
-                  />
-                </div>
-              </div>
+          <form onSubmit={handleCapacityCheck} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <select className="dispatch-region-select" value={selectedVehicleId} onChange={(e) => setSelectedVehicleId(Number(e.target.value))}>
+              <option value={0}>Select Active Assignment Vehicle</option>
+              {assignments.map((a) => (
+                <option key={a.id} value={a.vehicleId}>{a.vehiclePlate} ({a.vehicleType}) — {a.currentWeightKg}/{a.maxWeightKg} kg</option>
+              ))}
+            </select>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <input className="input" type="number" step="0.1" value={addedWeight} onChange={(e) => setAddedWeight(Number(e.target.value))} placeholder="Added Weight (kg)" />
+              <input className="input" type="number" step="0.1" value={addedVolume} onChange={(e) => setAddedVolume(Number(e.target.value))} placeholder="Added Volume (m3)" />
             </div>
-
-            <button type="submit" className="dispatch-btn dispatch-btn-secondary" style={{ width: '100%', justifyContent: 'center' }}>
-              Verify Vehicle Capacity
-            </button>
+            <button type="submit" className="dispatch-btn dispatch-btn-primary">Check Vehicle Capacity</button>
           </form>
 
           {capacityResult && (
-            <div
-              style={{
-                marginTop: 10,
-                backgroundColor: capacityResult.valid ? '#F0FDF4' : '#FEF2F2',
-                border: `1px solid ${capacityResult.valid ? '#BBF7D0' : '#FECACA'}`,
-                borderRadius: 8,
-                padding: '8px 12px',
-                fontSize: '0.78rem',
-                color: capacityResult.valid ? '#166534' : '#991B1B',
-              }}
-            >
+            <div style={{
+              marginTop: 12, padding: 10, borderRadius: 8, fontSize: 12,
+              background: capacityResult.valid ? '#ECFDF5' : '#FEF2F2',
+              color: capacityResult.valid ? '#065F46' : '#991B1B',
+              border: `1px solid ${capacityResult.valid ? '#A7F3D0' : '#FECACA'}`,
+            }}>
               <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-                {capacityResult.valid ? (
-                  <>
-                    <CheckIcon size={15} color="#166534" />
-                    <span>Payload Approved</span>
-                  </>
-                ) : (
-                  <>
-                    <AlertTriangleIcon size={15} color="#991B1B" />
-                    <span>Payload Exceeds Capacity!</span>
-                  </>
-                )}
+                {capacityResult.valid ? <CheckIcon size={15} /> : <AlertTriangleIcon size={15} />}
+                <span>{capacityResult.message}</span>
               </div>
-              <div style={{ margin: '4px 0' }}>
-                Weight: {capacityResult.projectedWeightKg} / {capacityResult.maxWeightKg} kg ({capacityResult.weightUtilizationPercentage}%)
-                <div className="dispatch-progress-bar">
-                  <div
-                    className="dispatch-progress-fill"
-                    style={{
-                      width: `${Math.min(capacityResult.weightUtilizationPercentage, 100)}%`,
-                      backgroundColor: capacityResult.weightUtilizationPercentage > 95 ? '#EF4444' : '#10B981',
-                    }}
-                  />
-                </div>
-              </div>
-              <div>
-                Volume: {capacityResult.projectedVolumeM3} / {capacityResult.maxVolumeM3} m³ ({capacityResult.volumeUtilizationPercentage}%)
-              </div>
+              <div>Projected: {capacityResult.projectedWeightKg} / {capacityResult.maxWeightKg} kg ({capacityResult.weightUtilizationPercentage}%)</div>
             </div>
           )}
-        </div>
-      </div>
-
-      {/* Geographic Clusters */}
-      <div style={{ marginTop: 18 }}>
-        <h4 style={{ margin: '0 0 8px 0', fontSize: '0.84rem', fontWeight: 700, color: '#334155' }}>
-          Geographic Parcel Clusters (/api/clusters)
-        </h4>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
-          {clusters.map((c) => (
-            <div
-              key={c.id}
-              style={{
-                backgroundColor: '#FFFFFF',
-                border: '1px solid #E2E8F0',
-                borderLeft: `4px solid ${c.color}`,
-                borderRadius: 8,
-                padding: '8px 12px',
-                fontSize: '0.78rem',
-              }}
-            >
-              <div style={{ fontWeight: 700, color: '#0F172A' }}>{c.clusterCode}</div>
-              <div style={{ color: '#475569', fontSize: '0.74rem' }}>{c.name}</div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, alignItems: 'center' }}>
-                <span style={{ fontWeight: 600, color: '#2F65F6' }}>{c.parcelCount} parcels</span>
-                <span
-                  style={{
-                    backgroundColor: '#F1F5F9',
-                    padding: '2px 6px',
-                    borderRadius: 4,
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
-                  }}
-                >
-                  {c.status}
-                </span>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </div>

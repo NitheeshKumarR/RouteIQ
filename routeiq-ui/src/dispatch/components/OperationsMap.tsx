@@ -140,30 +140,30 @@ export const OperationsMap: React.FC<OperationsMapProps> = ({
       routesLayerRef.current.clearLayers();
       markersLayerRef.current.clearLayers();
 
-      // Ensure stops are strictly localized to Chennai, Tamil Nadu
-      const validChennaiStops = stops.filter(
-        (s) => s.latitude >= 12.0 && s.latitude <= 14.0 && s.longitude >= 79.0 && s.longitude <= 81.5
+      // Plot actual stops with valid coordinates from backend routes (never invent fallback stops)
+      const activeStops = stops.filter(
+        (s) => Number.isFinite(s.latitude) && Number.isFinite(s.longitude) && s.latitude !== 0 && s.longitude !== 0
       );
-
-      const activeStops = validChennaiStops.length > 0 ? validChennaiStops : [
-        { id: 101, routeId: 1, stopOrder: 1, parcelTrackingNumber: 'PKG-TN-88129', recipientName: 'Chennai Central Logistics Hub', address: 'Kannappar Thidal, Periamet', latitude: 13.0827, longitude: 80.2757, packageWeightKg: 14.5, timeWindow: '09:00 - 10:00', estimatedArrival: '09:15 AM', status: 'COMPLETED' as const },
-        { id: 102, routeId: 1, stopOrder: 2, parcelTrackingNumber: 'PKG-TN-88130', recipientName: 'Parrys Commercial Plaza', address: 'Rajaji Salai, George Town', latitude: 13.0890, longitude: 80.2890, packageWeightKg: 8.2, timeWindow: '09:30 - 10:30', estimatedArrival: '09:35 AM', status: 'COMPLETED' as const },
-        { id: 103, routeId: 1, stopOrder: 3, parcelTrackingNumber: 'PKG-TN-88131', recipientName: 'Anna Salai Express Hub', address: 'Mount Road, Thousand Lights', latitude: 13.0604, longitude: 80.2496, packageWeightKg: 22.0, timeWindow: '10:00 - 11:00', estimatedArrival: '10:05 AM', status: 'IN_TRANSIT' as const },
-        { id: 104, routeId: 1, stopOrder: 4, parcelTrackingNumber: 'PKG-TN-88132', recipientName: 'Guindy SIDCO Industrial Complex', address: 'Guindy Industrial Estate', latitude: 13.0102, longitude: 80.2157, packageWeightKg: 35.0, timeWindow: '10:30 - 11:30', estimatedArrival: '10:38 AM', status: 'PENDING' as const },
-        { id: 105, routeId: 1, stopOrder: 5, parcelTrackingNumber: 'PKG-TN-88133', recipientName: 'Phoenix Marketcity Hub', address: 'Velachery Main Road', latitude: 12.9915, longitude: 80.2170, packageWeightKg: 18.0, timeWindow: '11:00 - 12:00', estimatedArrival: '11:15 AM', status: 'PENDING' as const },
-        { id: 106, routeId: 1, stopOrder: 6, parcelTrackingNumber: 'PKG-TN-88134', recipientName: 'TIDEL Park IT Depot', address: 'Rajiv Gandhi Salai (OMR), Taramani', latitude: 12.9890, longitude: 80.2470, packageWeightKg: 42.5, timeWindow: '11:30 - 12:30', estimatedArrival: '11:50 AM', status: 'PENDING' as const },
-      ];
 
       const latLngs = activeStops.map((s) => [s.latitude, s.longitude] as [number, number]);
 
-      // Draw real route path connecting the sequenced Chennai stops
-      const polyline = L.polyline(latLngs, {
-        color: '#2F65F6',
-        weight: 4.5,
-        opacity: 0.85,
-        lineJoin: 'round',
-      });
-      polyline.addTo(routesLayerRef.current);
+      if (latLngs.length > 0) {
+        const polyline = L.polyline(latLngs, {
+          color: '#2F65F6',
+          weight: 4.5,
+          opacity: 0.85,
+          lineJoin: 'round',
+        });
+        polyline.addTo(routesLayerRef.current);
+        map.fitBounds(latLngs, { padding: [36, 36], maxZoom: 14 });
+      } else if (clusters.length > 0) {
+        const cCoords = clusters
+          .filter((c) => c.centerLatitude !== 0 && c.centerLongitude !== 0)
+          .map((c) => [c.centerLatitude, c.centerLongitude] as [number, number]);
+        if (cCoords.length > 0) {
+          map.fitBounds(cCoords, { padding: [36, 36], maxZoom: 13 });
+        }
+      }
 
       // Add Numbered Markers for each delivery stop
       activeStops.forEach((stop) => {
@@ -206,9 +206,6 @@ export const OperationsMap: React.FC<OperationsMapProps> = ({
         marker.on('click', () => setActiveStop(stop));
         marker.addTo(markersLayerRef.current);
       });
-
-      // Fit map bounds to Chennai active route
-      map.fitBounds(latLngs, { padding: [40, 40] });
     }
   }, [mapLoaded, clusters, stops]);
 

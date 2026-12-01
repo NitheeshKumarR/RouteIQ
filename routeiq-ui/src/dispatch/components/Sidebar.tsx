@@ -21,6 +21,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeNav = 'Dashboard', onNav
     { label: 'Dashboard', icon: <DashboardGridIcon size={18} />, hasChevron: false },
     { label: 'Parcel Management', icon: <BoxParcelIcon size={18} />, hasChevron: true },
     { label: 'Driver Management', icon: <DriverUsersIcon size={18} />, hasChevron: true },
+    { label: 'User Management', icon: <DriverUsersIcon size={18} />, hasChevron: false },
     { label: 'Reassignment', icon: <ReassignmentSyncIcon size={18} />, hasChevron: false },
     { label: 'Analytics', icon: <AnalyticsChartIcon size={18} />, hasChevron: false },
     { label: 'Settings', icon: <SettingsGearIcon size={18} />, hasChevron: false },

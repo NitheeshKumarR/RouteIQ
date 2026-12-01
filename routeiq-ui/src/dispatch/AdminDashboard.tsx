@@ -13,6 +13,7 @@ import { SettingsView } from './components/SettingsView';
 import { ParcelManagementView } from './components/ParcelManagementView';
 import { DriverManagementView } from './components/DriverManagementView';
 import { AnalyticsView } from './components/AnalyticsView';
+import { UserManagementPage } from '../pages/admin/UserManagementPage';
 import { ChevronUpIcon, ChevronDownIcon } from './components/Icons';
 
 import type {
@@ -216,6 +217,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
                     assignments={assignments}
                     routes={routes}
                     onRouteOptimized={handleRouteOptimized}
+                    onRefresh={loadData}
                     isBackendLive={isBackendLive}
                   />
                 )}
@@ -225,7 +227,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
 
           {/* Reassignment View */}
           {activeNav === 'Reassignment' && (
-            <ReassignmentView assignments={assignments} routes={routes} />
+            <ReassignmentView assignments={assignments} routes={routes} onRefresh={loadData} />
           )}
 
           {/* Settings View */}
@@ -233,13 +235,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
 
           {/* Parcel Management View */}
           {activeNav === 'Parcel Management' && (
-            <ParcelManagementView clusters={clusters} routes={routes} />
+            <ParcelManagementView clusters={clusters} routes={routes} onRefresh={loadData} />
           )}
 
           {/* Driver Management View */}
           {activeNav === 'Driver Management' && (
-            <DriverManagementView assignments={assignments} />
+            <DriverManagementView assignments={assignments} onRefresh={loadData} />
           )}
+
+          {/* User Management View */}
+          {activeNav === 'User Management' && <UserManagementPage />}
 
           {/* Analytics View */}
           {activeNav === 'Analytics' && (
