@@ -2,15 +2,15 @@ import React from 'react';
 
 export const LogoIcon: React.FC<{ size?: number; className?: string }> = ({ size = 28, className = '' }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <polygon points="16,3 29,10 29,22 16,29 3,22 3,10" fill="#2F65F6" fillOpacity="0.25" stroke="#3B82F6" strokeWidth="2.5" strokeLinejoin="round" />
-    <polygon points="16,3 29,10 16,17 3,10" fill="#3B82F6" fillOpacity="0.4" stroke="#60A5FA" strokeWidth="2" strokeLinejoin="round" />
-    <line x1="16" y1="17" x2="16" y2="29" stroke="#60A5FA" strokeWidth="2" />
+    <polygon points="16,3 29,10 29,22 16,29 3,22 3,10" fill="#1769E8" fillOpacity="0.25" stroke="#4B8DF5" strokeWidth="2.5" strokeLinejoin="round" />
+    <polygon points="16,3 29,10 16,17 3,10" fill="#4B8DF5" fillOpacity="0.4" stroke="#83B1FF" strokeWidth="2" strokeLinejoin="round" />
+    <line x1="16" y1="17" x2="16" y2="29" stroke="#83B1FF" strokeWidth="2" />
     <circle cx="16" cy="16" r="3.5" fill="#FFFFFF" />
   </svg>
 );
 
-export const DashboardGridIcon: React.FC<{ size?: number; className?: string }> = ({ size = 18, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+export const DashboardGridIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 18, className = '', color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <rect x="3" y="3" width="7" height="7" rx="1.5" />
     <rect x="14" y="3" width="7" height="7" rx="1.5" />
     <rect x="14" y="14" width="7" height="7" rx="1.5" />
@@ -82,19 +82,19 @@ export const CheckCircleIcon: React.FC<{ size?: number; className?: string; colo
   </svg>
 );
 
-export const CheckIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 16, className = '', color = '#10B981' }) => (
+export const CheckIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 16, className = '', color = '#16B979' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <polyline points="20 6 9 17 4 12" />
   </svg>
 );
 
-export const ZapIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 18, className = '', color = '#2F65F6' }) => (
+export const ZapIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 18, className = '', color = '#1769E8' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
   </svg>
 );
 
-export const ScaleIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 18, className = '', color = '#2F65F6' }) => (
+export const ScaleIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 18, className = '', color = '#1769E8' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
     <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
@@ -119,14 +119,14 @@ export const BellNotificationIcon: React.FC<{ size?: number; className?: string 
   </svg>
 );
 
-export const MapPinIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 20, className = '', color = '#2F65F6' }) => (
+export const MapPinIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 20, className = '', color = '#1769E8' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill={color} stroke={color} strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
     <circle cx="12" cy="10" r="3" fill="#FFFFFF" />
   </svg>
 );
 
-export const AlertTriangleIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 18, className = '', color = '#EF4444' }) => (
+export const AlertTriangleIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 18, className = '', color = '#E84654' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
     <line x1="12" y1="9" x2="12" y2="13" />
@@ -159,7 +159,7 @@ export const ArrowRightIcon: React.FC<{ size?: number; className?: string }> = (
   </svg>
 );
 
-export const ClockTimeIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 32, className = '', color = '#94A3B8' }) => (
+export const ClockTimeIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 32, className = '', color = '#68789D' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <circle cx="12" cy="12" r="10" />
     <polyline points="12 6 12 12 16 14" />
@@ -193,14 +193,14 @@ export const XCloseIcon: React.FC<{ size?: number; className?: string; color?: s
   </svg>
 );
 
-export const CheckCheckIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 16, className = '', color = '#10B981' }) => (
+export const CheckCheckIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 16, className = '', color = '#16B979' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="M18 6 7 17l-5-5" />
     <path d="m22 10-7.5 7.5L13 16" />
   </svg>
 );
 
-export const TrendingUpIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 16, className = '', color = '#10B981' }) => (
+export const TrendingUpIcon: React.FC<{ size?: number; className?: string; color?: string }> = ({ size = 16, className = '', color = '#16B979' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
     <polyline points="17 6 23 6 23 12" />

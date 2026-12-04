@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  * All modules (Parcel, Dispatch/M3, DriverOps/M4) record parcel lifecycle events here.
  */
 @Service
+@Transactional(readOnly = true)
 public class ParcelTrackingService {
 
 	private static final Set<ParcelStatus> TERMINAL_STATUSES = Set.of(ParcelStatus.DELIVERED, ParcelStatus.CANCELLED);

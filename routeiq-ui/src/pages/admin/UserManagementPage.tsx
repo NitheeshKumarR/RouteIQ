@@ -79,26 +79,25 @@ export function UserManagementPage({ currentUser }: { currentUser?: User }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div className="dispatch-card" style={{ padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: '#0F172A' }}>User Account Management</h2>
-          <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: '#64748B' }}>
-            Manage customers, drivers, approvals, and account suspension status.
-          </p>
+      {stats && (
+        <div className="kpi-grid" style={{ marginBottom: 0 }}>
+          {[
+            ['Total Users', stats.totalUsers, '#1769E8'],
+            ['Customers', stats.totalCustomers, '#16B979'],
+            ['Drivers', stats.totalDrivers, '#7354E8'],
+            ['Pending Drivers', stats.pendingDrivers, '#F59A18'],
+            ['Suspended', stats.suspendedAccounts, '#E84654'],
+          ].map(([label, val, color]) => (
+            <div key={String(label)} className="content-card kpi-card">
+              <div className="kpi-label">{label}</div>
+              <div className="kpi-value" style={{ color: String(color) }}>{val}</div>
+            </div>
+          ))}
         </div>
-        {stats && (
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: '12px', fontWeight: 700 }}>
-            <span style={{ padding: '5px 10px', borderRadius: 8, background: '#EFF6FF', color: '#1D4ED8' }}>Users: {stats.totalUsers}</span>
-            <span style={{ padding: '5px 10px', borderRadius: 8, background: '#ECFDF5', color: '#047857' }}>Customers: {stats.totalCustomers}</span>
-            <span style={{ padding: '5px 10px', borderRadius: 8, background: '#F3E8FF', color: '#6D28D9' }}>Drivers: {stats.totalDrivers}</span>
-            <span style={{ padding: '5px 10px', borderRadius: 8, background: '#FEF3C7', color: '#B45309' }}>Pending Drivers: {stats.pendingDrivers}</span>
-            <span style={{ padding: '5px 10px', borderRadius: 8, background: '#FEE2E2', color: '#B91C1C' }}>Suspended: {stats.suspendedAccounts}</span>
-          </div>
-        )}
-      </div>
+      )}
 
-      {error && <div className="dispatch-card" style={{ padding: 12, color: '#B91C1C', background: '#FEF2F2' }}>{error}</div>}
-      {actionMsg && <div className="dispatch-card" style={{ padding: 12, color: '#065F46', background: '#ECFDF5' }}>{actionMsg}</div>}
+      {error && <div className="dispatch-card" style={{ padding: 12, color: '#B72B3D', background: 'var(--color-danger-soft)' }}>{error}</div>}
+      {actionMsg && <div className="dispatch-card" style={{ padding: 12, color: '#087A51', background: 'var(--color-success-soft)' }}>{actionMsg}</div>}
 
       <div className="dispatch-card" style={{ padding: 16, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <input
@@ -139,21 +138,17 @@ export function UserManagementPage({ currentUser }: { currentUser?: User }) {
             {loading ? (
               <tr><td colSpan={6} style={{ textAlign: 'center', padding: 24 }}>Loading users...</td></tr>
             ) : users.length === 0 ? (
-              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 24, color: '#64748B' }}>No matching users found.</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 24, color: 'var(--color-text-muted)' }}>No matching users found.</td></tr>
             ) : users.map((u) => (
               <tr key={u.id}>
                 <td>
                   <strong>{u.displayName || u.username}</strong>
-                  <div style={{ fontSize: 12, color: '#64748B' }}>@{u.username}</div>
+                  <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>@{u.username}</div>
                 </td>
                 <td>{u.email}</td>
                 <td><span style={{ fontWeight: 700 }}>{u.role}</span></td>
                 <td>
-                  <span style={{
-                    padding: '3px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700,
-                    background: u.accountStatus === 'ACTIVE' ? '#D1FAE5' : u.accountStatus === 'SUSPENDED' ? '#FEE2E2' : '#FEF3C7',
-                    color: u.accountStatus === 'ACTIVE' ? '#065F46' : u.accountStatus === 'SUSPENDED' ? '#991B1B' : '#92400E',
-                  }}>
+                  <span className={`status-pill ${u.accountStatus === 'ACTIVE' ? 'status-pill-success' : u.accountStatus === 'SUSPENDED' ? 'status-pill-danger' : 'status-pill-warning'}`}>
                     {u.accountStatus || 'ACTIVE'}
                   </span>
                 </td>
@@ -164,9 +159,9 @@ export function UserManagementPage({ currentUser }: { currentUser?: User }) {
                       type="button"
                       className="dispatch-btn"
                       style={{
-                        padding: '5px 10px', fontSize: 12,
-                        background: u.accountStatus === 'SUSPENDED' ? '#ECFDF5' : '#FEF2F2',
-                        color: u.accountStatus === 'SUSPENDED' ? '#065F46' : '#B91C1C',
+                        padding: '5px 10px', fontSize: 12, minHeight: 32,
+                        background: u.accountStatus === 'SUSPENDED' ? 'var(--color-success-soft)' : 'var(--color-danger-soft)',
+                        color: u.accountStatus === 'SUSPENDED' ? '#087A51' : '#B72B3D',
                         border: '1px solid currentColor',
                       }}
                       onClick={() => handleToggleStatus(u)}
@@ -182,7 +177,7 @@ export function UserManagementPage({ currentUser }: { currentUser?: User }) {
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: 12, color: '#64748B' }}>Page {page + 1} of {totalPages}</span>
+        <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>Page {page + 1} of {totalPages}</span>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="button button-secondary" type="button" disabled={page <= 0} onClick={() => setPage((p) => p - 1)}>Previous</button>
           <button className="button button-secondary" type="button" disabled={page + 1 >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>

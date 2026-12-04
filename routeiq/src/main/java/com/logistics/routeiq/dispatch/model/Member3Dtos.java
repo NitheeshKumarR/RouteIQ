@@ -24,9 +24,15 @@ public final class Member3Dtos {
 			Long vehicleId,
 			String registrationNumber,
 			String vehicleType,
+			String brand,
+			String model,
+			Integer manufacturingYear,
+			String fuelType,
 			double maxLoadCapacityKg,
+			double remainingCapacityKg,
 			double utilizationPercentage,
-			boolean fitsCluster) {}
+			boolean fitsCluster,
+			boolean hasExpiredDocuments) {}
 
 	public record EligibleDriverDto(
 			Long driverId,

@@ -14,7 +14,6 @@ import { ParcelManagementView } from './components/ParcelManagementView';
 import { DriverManagementView } from './components/DriverManagementView';
 import { AnalyticsView } from './components/AnalyticsView';
 import { UserManagementPage } from '../pages/admin/UserManagementPage';
-import { ChevronUpIcon, ChevronDownIcon } from './components/Icons';
 
 import type {
   DashboardSummary,
@@ -43,7 +42,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
   const [isBackendLive, setIsBackendLive] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedRegion, setSelectedRegion] = useState<string>('All Regions');
-  const [showStudio, setShowStudio] = useState<boolean>(true);
 
   // Load all module data from Spring Boot endpoints
   const loadData = async () => {
@@ -114,6 +112,50 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
     }
   };
 
+  const headerMeta: Record<string, { eyebrow: string; title: string; subtitle: string }> = {
+    Dashboard: {
+      eyebrow: 'Admin Portal',
+      title: 'Admin Dashboard',
+      subtitle: 'Monitor operations, live routes, and manage disruptions.',
+    },
+    'Dispatch Console': {
+      eyebrow: 'Dispatch',
+      title: 'Dispatch Console',
+      subtitle: 'Generate DBSCAN clusters, assign drivers & vehicles, optimize 2-opt routes, and validate capacity.',
+    },
+    'Parcel Management': {
+      eyebrow: 'Shipments',
+      title: 'Parcel Management',
+      subtitle: 'Manage all shipments, verify geocoding coordinates, and inspect timelines.',
+    },
+    'Driver Management': {
+      eyebrow: 'Fleet',
+      title: 'Driver & Fleet Management',
+      subtitle: 'Verify driver licences, manage vehicles, and monitor dispatch capacity.',
+    },
+    'User Management': {
+      eyebrow: 'Accounts',
+      title: 'User Management',
+      subtitle: 'Manage customers, drivers, approvals, and account status.',
+    },
+    Reassignment: {
+      eyebrow: 'Disruptions',
+      title: 'Incidents & Recovery',
+      subtitle: 'Review driver incident reports, evaluate candidates, and approve reassignments.',
+    },
+    Analytics: {
+      eyebrow: 'Insights',
+      title: 'Operations Analytics',
+      subtitle: 'Live metrics computed from parcel, dispatch, route, and incident records.',
+    },
+    Settings: {
+      eyebrow: 'Security',
+      title: 'Settings & Audit Trail',
+      subtitle: 'Audit log of account approvals, rejections, suspensions, and updates.',
+    },
+  };
+  const currentHeader = headerMeta[activeNav] || headerMeta.Dashboard;
+
   return (
     <div className="dispatch-root">
       {/* 1. Left Sidebar Navigation */}
@@ -136,9 +178,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
       <div className="dispatch-main">
         {/* Top Header */}
         <TopHeader
+          eyebrow={currentHeader.eyebrow}
+          title={currentHeader.title}
+          subtitle={currentHeader.subtitle}
           systemStatus={dashboardData?.systemStatus || 'Online'}
           unreadCount={dashboardData?.unreadNotificationsCount || 2}
-          userName="Admin"
           onNavigate={(nav) => setActiveNav(nav)}
           alerts={dashboardData?.recentAlerts}
         />
@@ -180,49 +224,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
 
                 <DeliveryAnalytics analytics={dashboardData?.deliveryAnalytics} />
               </div>
-
-              {/* Dispatch & Route Optimization Console */}
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}>
-                  <button
-                    type="button"
-                    onClick={() => setShowStudio(!showStudio)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: '#2F65F6',
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {showStudio ? (
-                      <>
-                        <ChevronUpIcon size={14} /> Collapse Optimization Console
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDownIcon size={14} /> Expand Dispatch Optimization Console
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {showStudio && (
-                  <DispatchStudio
-                    clusters={clusters}
-                    assignments={assignments}
-                    routes={routes}
-                    onRouteOptimized={handleRouteOptimized}
-                    onRefresh={loadData}
-                    isBackendLive={isBackendLive}
-                  />
-                )}
-              </div>
             </>
+          )}
+
+          {/* Dedicated Dispatch Console Page */}
+          {activeNav === 'Dispatch Console' && (
+            <DispatchStudio
+              clusters={clusters}
+              assignments={assignments}
+              routes={routes}
+              onRouteOptimized={handleRouteOptimized}
+              onRefresh={loadData}
+              onNavigate={(nav) => setActiveNav(nav)}
+              isBackendLive={isBackendLive}
+            />
           )}
 
           {/* Reassignment View */}
@@ -262,10 +277,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
                 margin: '60px auto',
               }}
             >
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#0F172A', marginBottom: 8 }}>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: 8 }}>
                 Session Logged Out
               </h3>
-              <p style={{ color: '#64748B', fontSize: '0.88rem', marginBottom: 20 }}>
+              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.88rem', marginBottom: 20 }}>
                 You have logged out of the RouteIQ Dispatch Admin panel.
               </p>
               <button

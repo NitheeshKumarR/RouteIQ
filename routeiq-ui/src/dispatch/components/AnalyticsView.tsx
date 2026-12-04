@@ -33,17 +33,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ analytics }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div className="dispatch-card" style={{ padding: '18px 22px' }}>
-        <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: '#0F172A' }}>
-          Operations, Dispatch &amp; Disruption Analytics
-        </h2>
-        <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: '#64748B' }}>
-          Live metrics computed from persisted Neon PostgreSQL parcel, dispatch, route, and incident records.
-        </p>
-      </div>
-
       {dispatchStats && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+        <div className="kpi-grid" style={{ marginBottom: 0 }}>
           {[
             ['Total Clusters', dispatchStats.totalClusters],
             ['Assigned Clusters', dispatchStats.assignedClusters],
@@ -53,15 +44,15 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ analytics }) => {
             ['Avg Route (Haversine km)', `${dispatchStats.averageRouteDistanceKm} km`],
             ['Avg Vehicle Utilization', `${dispatchStats.averageVehicleUtilizationPercentage}%`],
           ].map(([label, value]) => (
-            <div key={String(label)} className="dispatch-card" style={{ padding: 14 }}>
-              <div style={{ fontSize: 12, color: '#64748B', fontWeight: 600 }}>{label}</div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: '#0F172A', marginTop: 4 }}>{value}</div>
+            <div key={String(label)} className="content-card kpi-card">
+              <div className="kpi-label">{label}</div>
+              <div className="kpi-value">{value}</div>
             </div>
           ))}
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 18 }}>
         <div className="dispatch-card" style={{ padding: 18 }}>
           <h3 style={{ margin: '0 0 12px 0' }}>7-Day Completed Deliveries</h3>
           <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', height: 150 }}>
@@ -71,13 +62,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ analytics }) => {
               return (
                 <div key={lbl} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
                   <span style={{ fontSize: 11, fontWeight: 700 }}>{val}</span>
-                  <div style={{ width: '100%', maxWidth: 32, height: h, background: '#2F65F6', borderRadius: '4px 4px 0 0' }} />
-                  <span style={{ fontSize: 11, color: '#64748B' }}>{lbl}</span>
+                  <div style={{ width: '100%', maxWidth: 32, height: h, background: '#1769E8', borderRadius: '4px 4px 0 0' }} />
+                  <span style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>{lbl}</span>
                 </div>
               );
             })}
           </div>
-          <div style={{ marginTop: 10, fontSize: 12, color: '#475569' }}>
+          <div style={{ marginTop: 10, fontSize: 12, color: 'var(--color-text-secondary)' }}>
             On-Time Completion Rate: <strong>{analytics?.overallEfficiency ?? 100}%</strong>
           </div>
         </div>
@@ -105,7 +96,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ analytics }) => {
               Total Incidents: <strong>{incidentInsights.totalIncidents}</strong> · Open: <strong>{incidentInsights.openIncidents}</strong> · High/Critical: <strong>{incidentInsights.criticalOrHighIncidents}</strong>
             </div>
             {Object.keys(incidentInsights.countByType).length === 0 ? (
-              <p style={{ fontSize: 12, color: '#64748B' }}>No incidents recorded yet.</p>
+              <p style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>No incidents recorded yet.</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
                 {Object.entries(incidentInsights.countByType).map(([type, count]) => (

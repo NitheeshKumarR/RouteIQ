@@ -90,7 +90,7 @@ export const ParcelDetailsModal: React.FC<ParcelDetailsModalProps> = ({ parcelId
                 <span className="status-pill status-pill-info">{detail.status}</span>
                 <span className="status-pill status-pill-success">Deadline: {detail.deadlineStatus}</span>
                 {detail.deliveryAddress.missingCoordinates && (
-                  <span style={{ padding: '4px 10px', borderRadius: 20, background: '#FEF3C7', color: '#92400E', fontSize: 12, fontWeight: 700 }}>
+                  <span className="status-pill status-pill-warning" style={{ fontSize: 12 }}>
                     Missing Coordinates (Needs Geocoding)
                   </span>
                 )}
@@ -99,7 +99,7 @@ export const ParcelDetailsModal: React.FC<ParcelDetailsModalProps> = ({ parcelId
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
-              <div style={{ padding: 14, border: '1px solid #E2E8F0', borderRadius: 10 }}>
+              <div style={{ padding: 14, border: '1px solid var(--color-border)', borderRadius: 10 }}>
                 <h4 style={{ margin: '0 0 8px 0' }}>Shipment Info</h4>
                 <div style={{ fontSize: 13, lineHeight: 1.7 }}>
                   <div><strong>Description:</strong> {detail.description}</div>
@@ -109,7 +109,7 @@ export const ParcelDetailsModal: React.FC<ParcelDetailsModalProps> = ({ parcelId
                 </div>
               </div>
 
-              <div style={{ padding: 14, border: '1px solid #E2E8F0', borderRadius: 10 }}>
+              <div style={{ padding: 14, border: '1px solid var(--color-border)', borderRadius: 10 }}>
                 <h4 style={{ margin: '0 0 8px 0' }}>Recipient &amp; Destination</h4>
                 <div style={{ fontSize: 13, lineHeight: 1.7 }}>
                   <div><strong>Recipient:</strong> {detail.recipientName} ({detail.recipientPhone})</div>
@@ -131,7 +131,7 @@ export const ParcelDetailsModal: React.FC<ParcelDetailsModalProps> = ({ parcelId
                 )}
               </div>
 
-              <div style={{ padding: 14, border: '1px solid #E2E8F0', borderRadius: 10 }}>
+              <div style={{ padding: 14, border: '1px solid var(--color-border)', borderRadius: 10 }}>
                 <h4 style={{ margin: '0 0 8px 0' }}>Dispatch &amp; Driver</h4>
                 <div style={{ fontSize: 13, lineHeight: 1.7 }}>
                   <div><strong>Assignment ID:</strong> {detail.currentAssignmentId ?? 'Unassigned'}</div>
@@ -142,9 +142,9 @@ export const ParcelDetailsModal: React.FC<ParcelDetailsModalProps> = ({ parcelId
             </div>
 
             {detail.proofOfDelivery && (
-              <div style={{ padding: 14, border: '1px solid #A7F3D0', background: '#ECFDF5', borderRadius: 10 }}>
-                <h4 style={{ margin: '0 0 6px 0', color: '#065F46' }}>Digital Proof of Delivery</h4>
-                <div style={{ fontSize: 13, color: '#065F46', lineHeight: 1.6 }}>
+              <div style={{ padding: 14, border: '1px solid #A7F3D0', background: 'var(--color-success-soft)', borderRadius: 10 }}>
+                <h4 style={{ margin: '0 0 6px 0', color: '#087A51' }}>Digital Proof of Delivery</h4>
+                <div style={{ fontSize: 13, color: '#087A51', lineHeight: 1.6 }}>
                   <div><strong>Confirmed By Recipient:</strong> {detail.proofOfDelivery.recipientName}</div>
                   <div><strong>Delivered At:</strong> {new Date(detail.proofOfDelivery.deliveredAt).toLocaleString()}</div>
                   <div><strong>Driver:</strong> {detail.proofOfDelivery.driverName}</div>
@@ -162,13 +162,13 @@ export const ParcelDetailsModal: React.FC<ParcelDetailsModalProps> = ({ parcelId
               <h4 style={{ margin: '0 0 8px 0' }}>Tracking Timeline ({detail.history.length} events)</h4>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {detail.history.map((ev) => (
-                  <div key={ev.id} style={{ padding: '10px 12px', borderLeft: '3px solid #1769E8', background: '#F8FAFC', borderRadius: 6 }}>
+                  <div key={ev.id} style={{ padding: '10px 12px', borderLeft: '3px solid var(--color-brand-500)', background: 'var(--color-surface-subtle)', borderRadius: 6 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700 }}>
                       <span>{ev.eventType} ({ev.status})</span>
-                      <span style={{ color: '#64748B' }}>{new Date(ev.eventTime).toLocaleString()}</span>
+                      <span style={{ color: 'var(--color-text-muted)' }}>{new Date(ev.eventTime).toLocaleString()}</span>
                     </div>
                     <div style={{ fontSize: 13, marginTop: 2 }}>{ev.description}</div>
-                    <div style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
+                    <div style={{ fontSize: 11, color: 'var(--color-text-muted)', marginTop: 2 }}>
                       {ev.location ? `Location: ${ev.location} · ` : ''}Source: {ev.sourceModule}
                     </div>
                   </div>
@@ -178,7 +178,7 @@ export const ParcelDetailsModal: React.FC<ParcelDetailsModalProps> = ({ parcelId
 
             {canCancel && (
               <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <button type="button" className="button" style={{ background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FCA5A5' }} onClick={handleCancel}>
+                <button type="button" className="button" style={{ background: 'var(--color-danger-soft)', color: '#B72B3D', border: '1px solid #FCA5A5' }} onClick={handleCancel}>
                   Cancel Parcel
                 </button>
               </div>

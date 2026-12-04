@@ -349,43 +349,47 @@ export function DriverPortal({
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 18 }}>
+            <div className="kpi-grid">
               {[
                 ['Assigned', dashboard.totalAssignedDeliveries, '#1769E8'],
                 ['Pending', dashboard.pendingDeliveries, '#7354E8'],
                 ['In Progress', dashboard.inProgressDeliveries, '#F59A18'],
                 ['Completed', dashboard.completedDeliveries, '#16B979'],
                 ['Failed / Delayed', dashboard.failedOrExceptionDeliveries, '#E84654'],
-                ['Active Incidents', dashboard.activeIncidentsCount, '#B91C1C'],
+                ['Active Incidents', dashboard.activeIncidentsCount, '#E84654'],
               ].map(([label, val, color]) => (
-                <div key={String(label)} className="content-card" style={{ padding: 14 }}>
-                  <div className="muted" style={{ fontSize: 12 }}>{label}</div>
-                  <div style={{ fontSize: 26, fontWeight: 800, color: String(color) }}>{val}</div>
+                <div key={String(label)} className="content-card kpi-card">
+                  <div className="kpi-label">{label}</div>
+                  <div className="kpi-value" style={{ color: String(color) }}>{val}</div>
                 </div>
               ))}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
-              <div className="content-card" style={{ padding: 18 }}>
+            <div className="dashboard-split-grid">
+              <div className="content-card dashboard-card">
                 <div className="card-header"><h2>Recent Notifications</h2></div>
-                {dashboard.recentNotifications.length === 0 ? <p className="muted">No notifications.</p> : (
-                  dashboard.recentNotifications.map((n) => (
-                    <div key={n.id} style={{ padding: 8, borderBottom: '1px solid #E2E8F0' }}>
-                      <strong>{n.title}</strong>
-                      <div style={{ fontSize: 13 }}>{n.message}</div>
-                    </div>
-                  ))
+                {dashboard.recentNotifications.length === 0 ? <p className="muted dashboard-card-empty">No notifications.</p> : (
+                  <div className="dashboard-card-body">
+                    {dashboard.recentNotifications.map((n) => (
+                      <div key={n.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--color-border)' }}>
+                        <strong>{n.title}</strong>
+                        <div style={{ fontSize: 13 }}>{n.message}</div>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
-              <div className="content-card" style={{ padding: 18 }}>
+              <div className="content-card dashboard-card">
                 <div className="card-header"><h2>Recent Activity</h2></div>
-                {dashboard.recentActivity.length === 0 ? <p className="muted">No events recorded yet.</p> : (
-                  dashboard.recentActivity.map((ev) => (
-                    <div key={ev.id} style={{ padding: 8, borderBottom: '1px solid #E2E8F0' }}>
-                      <strong style={{ fontSize: 12 }}>{ev.eventType}</strong>
-                      <div style={{ fontSize: 13 }}>{ev.description}</div>
-                    </div>
-                  ))
+                {dashboard.recentActivity.length === 0 ? <p className="muted dashboard-card-empty">No events recorded yet.</p> : (
+                  <div className="dashboard-card-body">
+                    {dashboard.recentActivity.map((ev) => (
+                      <div key={ev.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--color-border)' }}>
+                        <strong style={{ fontSize: 12 }}>{ev.eventType}</strong>
+                        <div style={{ fontSize: 13 }}>{ev.description}</div>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
@@ -429,7 +433,7 @@ export function DriverPortal({
                       <button type="button" className="button button-secondary" style={{ padding: '6px 10px', fontSize: 12 }} onClick={() => handleProgress(d, 'ROUTE_STARTED')}>Start Route</button>
                       <button type="button" className="button button-secondary" style={{ padding: '6px 10px', fontSize: 12 }} onClick={() => handleProgress(d, 'ARRIVED')}>Arrived</button>
                       <button type="button" className="button button-primary" style={{ padding: '6px 10px', fontSize: 12 }} onClick={() => { setPodTarget(d); setPodRecipient(d.recipientName) }}>Complete + POD</button>
-                      <button type="button" className="button" style={{ padding: '6px 10px', fontSize: 12, background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FCA5A5' }} onClick={() => handleProgress(d, 'DELIVERY_FAILED')}>Failed</button>
+                      <button type="button" className="button" style={{ padding: '6px 10px', fontSize: 12, background: 'var(--color-danger-soft)', color: '#B72B3D', border: '1px solid #FCA5A5' }} onClick={() => handleProgress(d, 'DELIVERY_FAILED')}>Failed</button>
                     </div>
                   )}
                 </div>
@@ -439,122 +443,174 @@ export function DriverPortal({
         )}
 
         {tab === 'report' && (
-          <div className="content-card" style={{ padding: 24, maxWidth: 640 }}>
-            <h2 style={{ marginTop: 0 }}>Report a Disruption</h2>
-            <div style={{ padding: 12, borderRadius: 8, background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#991B1B', fontSize: 13, marginBottom: 14 }}>
-              <strong>Safety Notice:</strong> For medical emergencies or road accidents, contact local emergency services (112 / 911) immediately. Reporting through RouteIQ does not replace emergency services.
+          <>
+            <div className="page-heading">
+              <div>
+                <p className="eyebrow">Safety &amp; Operations</p>
+                <h1>Report a Disruption</h1>
+                <p>Notify administrators of route delays, breakdowns, or delivery exceptions.</p>
+              </div>
             </div>
-            <form onSubmit={handleReportIncident} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div className="form-grid">
-                <div className="form-field">
-                  <label>Incident Type</label>
-                  <select className="input" value={incType} onChange={(e) => setIncType(e.target.value)}>
-                    <option value="VEHICLE_BREAKDOWN">Vehicle Breakdown</option>
-                    <option value="ROAD_ACCIDENT">Road Accident</option>
-                    <option value="ROAD_BLOCKAGE">Road Blockage</option>
-                    <option value="VEHICLE_DAMAGE">Vehicle Damage</option>
-                    <option value="MEDICAL_EMERGENCY">Medical Emergency</option>
-                    <option value="DELIVERY_EXCEPTION">Delivery Exception</option>
-                    <option value="OTHER">Other</option>
-                  </select>
+            <div className="content-card dashboard-card" style={{ maxWidth: 680 }}>
+              <div className="card-header"><h2>Disruption Details</h2></div>
+              <div className="dashboard-card-body" style={{ padding: 22 }}>
+                <div style={{ padding: 12, borderRadius: 10, background: 'var(--color-danger-soft)', border: '1px solid #FCA5A5', color: '#B72B3D', fontSize: 13 }}>
+                  <strong>Safety Notice:</strong> For medical emergencies or road accidents, contact local emergency services (112 / 911) immediately. Reporting through RouteIQ does not replace emergency services.
                 </div>
-                <div className="form-field">
-                  <label>Severity</label>
-                  <select className="input" value={incSeverity} onChange={(e) => setIncSeverity(e.target.value)}>
-                    <option value="LOW">LOW</option>
-                    <option value="MEDIUM">MEDIUM</option>
-                    <option value="HIGH">HIGH</option>
-                    <option value="CRITICAL">CRITICAL</option>
-                  </select>
-                </div>
+                <form onSubmit={handleReportIncident} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div className="form-grid">
+                    <div className="form-field">
+                      <label>Incident Type</label>
+                      <select className="input" value={incType} onChange={(e) => setIncType(e.target.value)}>
+                        <option value="VEHICLE_BREAKDOWN">Vehicle Breakdown</option>
+                        <option value="ROAD_ACCIDENT">Road Accident</option>
+                        <option value="ROAD_BLOCKAGE">Road Blockage</option>
+                        <option value="VEHICLE_DAMAGE">Vehicle Damage</option>
+                        <option value="MEDICAL_EMERGENCY">Medical Emergency</option>
+                        <option value="DELIVERY_EXCEPTION">Delivery Exception</option>
+                        <option value="OTHER">Other</option>
+                      </select>
+                    </div>
+                    <div className="form-field">
+                      <label>Severity</label>
+                      <select className="input" value={incSeverity} onChange={(e) => setIncSeverity(e.target.value)}>
+                        <option value="LOW">LOW</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="CRITICAL">CRITICAL</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="form-field">
+                    <label>Current Location</label>
+                    <input className="input" placeholder="e.g. Guindy Industrial Estate, Chennai" value={incLocation} onChange={(e) => setIncLocation(e.target.value)} />
+                  </div>
+                  <div className="form-field">
+                    <label>Description *</label>
+                    <textarea className="input" rows={3} value={incDescription} onChange={(e) => setIncDescription(e.target.value)} placeholder="Describe the issue and impact on remaining parcels..." />
+                  </div>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
+                    <input type="checkbox" checked={incBlocks} onChange={(e) => setIncBlocks(e.target.checked)} />
+                    This disruption blocks me from completing remaining deliveries
+                  </label>
+                  <button className="button button-primary" type="submit">Submit Disruption Report</button>
+                </form>
               </div>
-              <div className="form-field">
-                <label>Current Location</label>
-                <input className="input" placeholder="e.g. Guindy Industrial Estate, Chennai" value={incLocation} onChange={(e) => setIncLocation(e.target.value)} />
-              </div>
-              <div className="form-field">
-                <label>Description *</label>
-                <textarea className="input" rows={3} value={incDescription} onChange={(e) => setIncDescription(e.target.value)} placeholder="Describe the issue and impact on remaining parcels..." />
-              </div>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
-                <input type="checkbox" checked={incBlocks} onChange={(e) => setIncBlocks(e.target.checked)} />
-                This disruption blocks me from completing remaining deliveries
-              </label>
-              <button className="button button-primary" type="submit">Submit Disruption Report</button>
-            </form>
-          </div>
+            </div>
+          </>
         )}
 
         {tab === 'incidents' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div className="content-card" style={{ padding: 20 }}>
-              <h2 style={{ marginTop: 0 }}>My Reported Incidents</h2>
-              {incidents.length === 0 ? <p className="muted">No incidents reported.</p> : incidents.map((i) => (
-                <div key={i.id} style={{ padding: 12, borderBottom: '1px solid #E2E8F0' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <strong>{i.incidentCode} · {i.incidentType} ({i.severity})</strong>
-                    <span className="status-pill status-pill-info">{i.status}</span>
-                  </div>
-                  <div style={{ fontSize: 13, marginTop: 4 }}>{i.description}</div>
-                  {i.adminRemarks && <div className="muted" style={{ fontSize: 12 }}>Admin remarks: {i.adminRemarks}</div>}
-                </div>
-              ))}
+          <>
+            <div className="page-heading">
+              <div>
+                <p className="eyebrow">Recovery</p>
+                <h1>My Incidents &amp; Recovery</h1>
+                <p>Track reported disruptions and replacement assignments.</p>
+              </div>
             </div>
-            <div className="content-card" style={{ padding: 20 }}>
-              <h2 style={{ marginTop: 0 }}>Reassignment &amp; Recovery Status</h2>
-              {reassignments.length === 0 ? <p className="muted">No reassignment requests.</p> : reassignments.map((r) => (
-                <div key={r.id} style={{ padding: 12, borderBottom: '1px solid #E2E8F0' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <strong>{r.requestCode} (Incident {r.incidentCode})</strong>
-                    <span className="status-pill status-pill-info">{r.status}</span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <div className="content-card dashboard-card">
+                <div className="card-header"><h2>My Reported Incidents</h2></div>
+                {incidents.length === 0 ? <p className="muted dashboard-card-empty">No incidents reported.</p> : (
+                  <div className="dashboard-card-body">
+                    {incidents.map((i) => (
+                      <div key={i.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--color-border)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                          <strong>{i.incidentCode} · {i.incidentType} ({i.severity})</strong>
+                          <span className="status-pill status-pill-info">{i.status}</span>
+                        </div>
+                        <div style={{ fontSize: 14, marginTop: 4 }}>{i.description}</div>
+                        {i.adminRemarks && <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>Admin remarks: {i.adminRemarks}</div>}
+                      </div>
+                    ))}
                   </div>
-                  <div style={{ fontSize: 13, marginTop: 4 }}>
-                    Original: {r.originalDriverName} ({r.originalAssignmentCode}) → Replacement: {r.proposedDriverName || 'Pending selection'} {r.proposedVehiclePlate ? `(${r.proposedVehiclePlate})` : ''}
+                )}
+              </div>
+              <div className="content-card dashboard-card">
+                <div className="card-header"><h2>Reassignment &amp; Recovery Status</h2></div>
+                {reassignments.length === 0 ? <p className="muted dashboard-card-empty">No reassignment requests.</p> : (
+                  <div className="dashboard-card-body">
+                    {reassignments.map((r) => (
+                      <div key={r.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--color-border)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                          <strong>{r.requestCode} (Incident {r.incidentCode})</strong>
+                          <span className="status-pill status-pill-info">{r.status}</span>
+                        </div>
+                        <div style={{ fontSize: 14, marginTop: 4 }}>
+                          Original: {r.originalDriverName} ({r.originalAssignmentCode}) → Replacement: {r.proposedDriverName || 'Pending selection'} {r.proposedVehiclePlate ? `(${r.proposedVehiclePlate})` : ''}
+                        </div>
+                        {r.adminRemarks && <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>Decision notes: {r.adminRemarks}</div>}
+                      </div>
+                    ))}
                   </div>
-                  {r.adminRemarks && <div className="muted" style={{ fontSize: 12 }}>Decision notes: {r.adminRemarks}</div>}
-                </div>
-              ))}
+                )}
+              </div>
             </div>
-          </div>
+          </>
         )}
 
         {tab === 'notifications' && (
-          <div className="content-card" style={{ padding: 20 }}>
-            <div className="card-header">
-              <h2>Notifications</h2>
+          <>
+            <div className="page-heading">
+              <div>
+                <p className="eyebrow">Updates</p>
+                <h1>Notifications</h1>
+                <p>Review dispatch assignments, route alerts, and status updates.</p>
+              </div>
               <button className="button button-secondary" type="button" onClick={() => apiFetch('/api/notifications/read-all', { method: 'PATCH' }).then(loadAll)}>
                 Mark all read
               </button>
             </div>
-            {notifications.length === 0 ? <p className="muted">No notifications.</p> : notifications.map((n) => (
-              <div key={n.id} style={{ padding: 10, borderBottom: '1px solid #E2E8F0', opacity: n.read ? 0.65 : 1 }}>
-                <strong>{n.title}</strong> · <span className="muted">{new Date(n.createdAt).toLocaleString()}</span>
-                <div>{n.message}</div>
-              </div>
-            ))}
-          </div>
+            <div className="content-card dashboard-card">
+              <div className="card-header"><h2>Recent Notifications</h2></div>
+              {notifications.length === 0 ? <p className="muted dashboard-card-empty">No notifications.</p> : (
+                <div className="dashboard-card-body">
+                  {notifications.map((n) => (
+                    <div key={n.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--color-border)', opacity: n.read ? 0.65 : 1 }}>
+                      <strong>{n.title}</strong> · <span className="muted">{new Date(n.createdAt).toLocaleString()}</span>
+                      <div>{n.message}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
         )}
 
         {tab === 'history' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {perf && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
-                <div className="content-card" style={{ padding: 14 }}><div className="muted">Completed</div><div style={{ fontSize: 22, fontWeight: 800, color: '#16B979' }}>{perf.totalCompleted}</div></div>
-                <div className="content-card" style={{ padding: 14 }}><div className="muted">Failed / Exceptions</div><div style={{ fontSize: 22, fontWeight: 800, color: '#E84654' }}>{perf.totalFailedOrExceptions}</div></div>
-                <div className="content-card" style={{ padding: 14 }}><div className="muted">On-Time Rate</div><div style={{ fontSize: 22, fontWeight: 800 }}>{perf.onTimeRatePercentage}%</div></div>
-                <div className="content-card" style={{ padding: 14 }}><div className="muted">Incidents Reported</div><div style={{ fontSize: 22, fontWeight: 800 }}>{perf.incidentsReported}</div></div>
+          <>
+            <div className="page-heading">
+              <div>
+                <p className="eyebrow">Log</p>
+                <h1>Delivery History</h1>
+                <p>Completed deliveries, on-time performance, and route activity.</p>
               </div>
-            )}
-            <div className="content-card" style={{ padding: 20 }}>
-              <h2 style={{ marginTop: 0 }}>Operational Delivery Event Log</h2>
-              {history.length === 0 ? <p className="muted">No delivery events yet.</p> : history.map((ev) => (
-                <div key={ev.id} style={{ padding: 10, borderLeft: '3px solid #1769E8', background: '#F8FAFC', borderRadius: 6, marginBottom: 8 }}>
-                  <strong>{ev.eventType}</strong> {ev.parcelTrackingNumber ? `(${ev.parcelTrackingNumber})` : ''} · <span className="muted">{new Date(ev.eventTime).toLocaleString()}</span>
-                  <div style={{ fontSize: 13 }}>{ev.description}</div>
-                </div>
-              ))}
             </div>
-          </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {perf && (
+                <div className="kpi-grid" style={{ marginBottom: 0 }}>
+                  <div className="content-card kpi-card"><div className="kpi-label">Completed</div><div className="kpi-value" style={{ color: '#16B979' }}>{perf.totalCompleted}</div></div>
+                  <div className="content-card kpi-card"><div className="kpi-label">Failed / Exceptions</div><div className="kpi-value" style={{ color: '#E84654' }}>{perf.totalFailedOrExceptions}</div></div>
+                  <div className="content-card kpi-card"><div className="kpi-label">On-Time Rate</div><div className="kpi-value">{perf.onTimeRatePercentage}%</div></div>
+                  <div className="content-card kpi-card"><div className="kpi-label">Incidents Reported</div><div className="kpi-value">{perf.incidentsReported}</div></div>
+                </div>
+              )}
+              <div className="content-card dashboard-card">
+                <div className="card-header"><h2>Operational Delivery Event Log</h2></div>
+                {history.length === 0 ? <p className="muted dashboard-card-empty">No delivery events yet.</p> : (
+                  <div className="dashboard-card-body">
+                    {history.map((ev) => (
+                      <div key={ev.id} style={{ padding: 10, borderLeft: '3px solid var(--color-brand-500)', background: 'var(--color-surface-subtle)', borderRadius: 6 }}>
+                        <strong>{ev.eventType}</strong> {ev.parcelTrackingNumber ? `(${ev.parcelTrackingNumber})` : ''} · <span className="muted">{new Date(ev.eventTime).toLocaleString()}</span>
+                        <div style={{ fontSize: 13 }}>{ev.description}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
         )}
 
         {tab === 'profile' && <ProfilePage user={user} onUserUpdated={onUserUpdated} onNavigate={(s) => setTab(s as DriverTab)} />}

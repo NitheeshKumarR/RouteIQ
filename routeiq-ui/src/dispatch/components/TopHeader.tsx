@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   BellNotificationIcon,
-  ChevronDownIcon,
   XCloseIcon,
   AlertTriangleIcon,
   CheckCheckIcon,
@@ -21,17 +20,21 @@ export interface NotificationItem {
 }
 
 interface TopHeaderProps {
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
   systemStatus?: string;
   unreadCount?: number;
-  userName?: string;
   onNavigate?: (nav: string) => void;
   alerts?: AlertItem[];
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
+  eyebrow = 'Admin Portal',
+  title = 'Admin Dashboard',
+  subtitle = 'Monitor operations and manage disruptions.',
   systemStatus = 'Online',
   unreadCount: _initialUnreadCount = 2,
-  userName = 'Admin',
   onNavigate,
   alerts = [],
 }) => {
@@ -154,8 +157,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   return (
     <header className="dispatch-header">
       <div className="dispatch-header-title">
-        <h1>Admin Dashboard</h1>
-        <p>Monitor operations and manage disruptions</p>
+        <p className="eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+        <p>{subtitle}</p>
       </div>
 
       <div className="dispatch-header-actions">
@@ -243,15 +247,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <div className="dispatch-notif-list">
                 {filteredNotifications.length === 0 ? (
                   <div className="dispatch-notif-empty">
-                    <CheckCheckIcon size={34} color="#10B981" />
-                    <p style={{ margin: '10px 0 2px 0', fontSize: '13px', fontWeight: 600, color: '#334155' }}>
+                    <CheckCheckIcon size={34} color="#16B979" />
+                    <p style={{ margin: '10px 0 2px 0', fontSize: '13px', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
                       {filter === 'UNREAD'
                         ? 'No unread notifications'
                         : filter === 'CRITICAL'
                         ? 'No critical alerts'
                         : 'No notifications'}
                     </p>
-                    <span style={{ fontSize: '12px', color: '#94A3B8' }}>
+                    <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
                       All operational dispatches are currently running smoothly.
                     </span>
                   </div>
@@ -267,11 +271,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                           className={`dispatch-notif-icon-circle ${item.severity.toLowerCase()}`}
                         >
                           {item.severity === 'CRITICAL' ? (
-                            <AlertTriangleIcon size={16} color="#EF4444" />
+                            <AlertTriangleIcon size={16} color="#E84654" />
                           ) : item.severity === 'WARNING' ? (
-                            <AlertTriangleIcon size={16} color="#F59E0B" />
+                            <AlertTriangleIcon size={16} color="#F59A18" />
                           ) : (
-                            <ZapIcon size={16} color="#2F65F6" />
+                            <ZapIcon size={16} color="#1769E8" />
                           )}
                         </div>
                       </div>
@@ -300,7 +304,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                               title={item.read ? 'Mark as unread' : 'Mark as read'}
                               onClick={(e) => handleToggleRead(item.id, e)}
                             >
-                              <span style={{ fontSize: '11px', color: '#64748B' }}>
+                              <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
                                 {item.read ? 'Unread' : 'Read'}
                               </span>
                             </button>
@@ -310,7 +314,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                               title="Dismiss notification"
                               onClick={(e) => handleDismiss(item.id, e)}
                             >
-                              <XCloseIcon size={13} color="#94A3B8" />
+                              <XCloseIcon size={13} color="var(--color-text-muted)" />
                             </button>
                           </div>
                         </div>
@@ -326,7 +330,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   type="button"
                   className="dispatch-notif-text-btn"
                   onClick={handleClearAll}
-                  style={{ color: '#94A3B8' }}
+                  style={{ color: 'var(--color-text-muted)' }}
                 >
                   Clear all
                 </button>
@@ -347,15 +351,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </div>
             </div>
           )}
-        </div>
-
-        {/* User Profile */}
-        <div className="dispatch-user-profile" title="Admin profile menu">
-          <div className="dispatch-user-avatar">
-            <span>A</span>
-          </div>
-          <span className="dispatch-user-name">{userName}</span>
-          <ChevronDownIcon size={14} />
         </div>
       </div>
     </header>

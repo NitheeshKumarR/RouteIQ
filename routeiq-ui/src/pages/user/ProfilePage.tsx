@@ -82,7 +82,7 @@ export function ProfilePage({ user, onUserUpdated, onNavigate }: ProfilePageProp
   }
 
   return (
-    <div className="dashboard-main page-content">
+    <div className="page-content">
       <div className="page-heading">
         <div>
           <p className="eyebrow">Account</p>
@@ -96,8 +96,12 @@ export function ProfilePage({ user, onUserUpdated, onNavigate }: ProfilePageProp
         )}
       </div>
 
-      {err && <FormMessage message={err} />}
-      {msg && <FormMessage message={msg} tone="success" />}
+      {(err || msg) && (
+        <div className="profile-feedback">
+          {err && <FormMessage message={err} />}
+          {msg && <FormMessage message={msg} tone="success" />}
+        </div>
+      )}
 
       <section className="profile-grid">
         <article className="content-card profile-summary">
@@ -107,8 +111,8 @@ export function ProfilePage({ user, onUserUpdated, onNavigate }: ProfilePageProp
           <span className={`status-pill ${user.accountStatus === 'ACTIVE' ? 'status-pill-success' : 'status-pill-info'}`}>
             {user.accountStatus || 'ACTIVE'}
           </span>
-          <p className="muted" style={{ marginTop: 8 }}>{user.email}</p>
-          <p className="muted">Role: <strong>{user.role}</strong></p>
+          <p className="muted profile-summary-email">{user.email}</p>
+          <p className="muted profile-summary-role">Role: <strong>{user.role}</strong></p>
         </article>
 
         <form className="content-card profile-details" onSubmit={handleSave}>
@@ -116,7 +120,7 @@ export function ProfilePage({ user, onUserUpdated, onNavigate }: ProfilePageProp
             <h2>Personal details</h2>
             <span className="status-pill status-pill-info">{user.role}</span>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 8 }}>
+          <div className="profile-details-body">
             <div className="form-field">
               <label htmlFor="prof-name">Display name</label>
               <input id="prof-name" className="input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
@@ -129,7 +133,7 @@ export function ProfilePage({ user, onUserUpdated, onNavigate }: ProfilePageProp
               <label htmlFor="prof-addr">Address</label>
               <input id="prof-addr" className="input" value={address} onChange={(e) => setAddress(e.target.value)} />
             </div>
-            <button className="button button-primary" type="submit" disabled={saving}>
+            <button className="button button-primary profile-save-button" type="submit" disabled={saving}>
               {saving ? 'Saving...' : 'Save profile'}
             </button>
           </div>
@@ -137,20 +141,20 @@ export function ProfilePage({ user, onUserUpdated, onNavigate }: ProfilePageProp
       </section>
 
       {driverInfo && (
-        <section className="content-card" style={{ marginTop: 20, padding: 20 }}>
+        <section className="content-card profile-driver-card">
           <div className="card-header">
             <h2>Driver Licence &amp; Verification</h2>
             <span className={`status-pill ${driverInfo.approvalStatus === 'APPROVED' ? 'status-pill-success' : 'status-pill-info'}`}>
               {driverInfo.approvalStatus}
             </span>
           </div>
-          <dl className="details-list" style={{ marginTop: 12 }}>
+          <dl className="details-list">
             <div><dt>Licence Number</dt><dd>{driverInfo.licenseNumber}</dd></div>
             <div><dt>Expiry Date</dt><dd>{driverInfo.licenseExpiryDate || 'Not set'} {driverInfo.licenseExpired ? '(EXPIRED)' : ''}</dd></div>
             <div><dt>Verification Status</dt><dd>{driverInfo.licenseVerificationStatus}</dd></div>
             <div><dt>Emergency Contact</dt><dd>{driverInfo.emergencyContact || 'Not set'}</dd></div>
           </dl>
-          <div style={{ marginTop: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="profile-driver-upload">
             <input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(e) => setLicenseFile(e.target.files?.[0] || null)} />
             <button className="button button-secondary" type="button" disabled={!licenseFile} onClick={handleUploadDoc}>
               Upload Licence Document

@@ -3,7 +3,7 @@
 
 spring.datasource.url=jdbc:postgresql://ep-quiet-base-be7jni75-pooler.c-9.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 spring.datasource.username=neondb_owner
-spring.datasource.password=YOUR_ACTUAL_NEON_PASSWORD
+spring.datasource.password=npg_jLA4hfmG3eKY
 spring.datasource.driver-class-name=org.postgresql.Driver
 
 spring.jpa.hibernate.ddl-auto=update

@@ -15,7 +15,7 @@ export const RecentActivity: React.FC<RecentActivityProps> = ({ activity = [], o
     <div className="dispatch-card">
       <div className="dispatch-card-header">
         <div className="dispatch-card-header-left">
-          <DashboardGridIcon size={18} className="text-blue-600" />
+          <DashboardGridIcon size={18} color="#1769E8" />
           <span className="dispatch-card-title">Recent Activity</span>
         </div>
 
@@ -45,9 +45,9 @@ export const RecentActivity: React.FC<RecentActivityProps> = ({ activity = [], o
             <tbody>
               {activity.map((item, idx) => (
                 <tr key={`${item.time}-${idx}`}>
-                  <td style={{ fontWeight: 600, color: '#475569' }}>{item.time}</td>
-                  <td style={{ fontWeight: 600, color: '#0F172A' }}>{item.event}</td>
-                  <td style={{ color: '#64748B' }}>{item.details}</td>
+                  <td style={{ fontWeight: 600, color: 'var(--color-text-secondary)' }}>{item.time}</td>
+                  <td style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>{item.event}</td>
+                  <td style={{ color: 'var(--color-text-muted)' }}>{item.details}</td>
                 </tr>
               ))}
             </tbody>
@@ -56,8 +56,8 @@ export const RecentActivity: React.FC<RecentActivityProps> = ({ activity = [], o
               <tr>
                 <td colSpan={3} style={{ border: 'none', padding: 0 }}>
                   <div className="dispatch-activity-empty">
-                    <ClockTimeIcon size={34} color="#94A3B8" />
-                    <p style={{ margin: '10px 0 0 0', fontSize: '0.86rem', color: '#64748B', fontWeight: 500 }}>
+                    <ClockTimeIcon size={34} color="#68789D" />
+                    <p style={{ margin: '10px 0 0 0', fontSize: '0.86rem', color: 'var(--color-text-muted)', fontWeight: 500 }}>
                       No recent activity
                     </p>
                     {activity.length > 0 && (
@@ -67,7 +67,7 @@ export const RecentActivity: React.FC<RecentActivityProps> = ({ activity = [], o
                         style={{
                           marginTop: 8,
                           fontSize: 11,
-                          color: '#2F65F6',
+                          color: 'var(--color-brand-600)',
                           background: 'none',
                           border: 'none',
                           cursor: 'pointer',

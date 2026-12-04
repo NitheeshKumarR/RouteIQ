@@ -162,7 +162,7 @@ export function CustomerPortal({
       </aside>
 
       <div className="dashboard-main page-content">
-        {error && <div className="content-card" style={{ padding: 12, marginBottom: 14, color: '#B91C1C', background: '#FEF2F2' }}>{error}</div>}
+        {error && <div className="content-card" style={{ padding: 12, marginBottom: 14, color: '#B72B3D', background: 'var(--color-danger-soft)' }}>{error}</div>}
 
         {tab === 'dashboard' && (
           <>
@@ -177,7 +177,7 @@ export function CustomerPortal({
 
             {loading && !dashboard ? <p>Loading dashboard...</p> : dashboard && (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 14, marginBottom: 20 }}>
+                <div className="kpi-grid">
                   {[
                     ['Total Orders', dashboard.totalOrders, '#1769E8'],
                     ['Pending / Assigned', dashboard.pendingOrders, '#7354E8'],
@@ -185,46 +185,48 @@ export function CustomerPortal({
                     ['Delivered', dashboard.deliveredOrders, '#16B979'],
                     ['Delayed / Exception', dashboard.delayedOrders, '#E84654'],
                   ].map(([title, count, color]) => (
-                    <div key={String(title)} className="content-card" style={{ padding: 16 }}>
-                      <div style={{ fontSize: 12, color: '#64748B', fontWeight: 600 }}>{title}</div>
-                      <div style={{ fontSize: 28, fontWeight: 800, color: String(color), marginTop: 4 }}>{count}</div>
+                    <div key={String(title)} className="content-card kpi-card">
+                      <div className="kpi-label">{title}</div>
+                      <div className="kpi-value" style={{ color: String(color) }}>{count}</div>
                     </div>
                   ))}
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 18 }}>
-                  <section className="content-card" style={{ padding: 18 }}>
+                <div className="dashboard-split-grid">
+                  <section className="content-card dashboard-card">
                     <div className="card-header">
                       <h2>Recent Orders</h2>
                       <button className="text-button" type="button" onClick={() => setTab('orders')}>View all</button>
                     </div>
                     {dashboard.recentOrders.length === 0 ? (
-                      <p className="muted">No parcels yet. Click "+ Create Parcel" to ship your first package.</p>
+                      <p className="muted dashboard-card-empty">No parcels yet. Click "+ Create Parcel" to ship your first package.</p>
                     ) : (
-                      <table className="user-table">
-                        <thead><tr><th>Tracking #</th><th>Recipient</th><th>Status</th><th></th></tr></thead>
-                        <tbody>
-                          {dashboard.recentOrders.map((p) => (
-                            <tr key={p.id}>
-                              <td><strong>{p.trackingNumber}</strong></td>
-                              <td>{p.recipientName}<div style={{ fontSize: 11, color: '#64748B' }}>{p.destinationCity}</div></td>
-                              <td><span className="status-pill status-pill-info">{p.status}</span></td>
-                              <td><button className="text-button" type="button" onClick={() => setSelectedParcelId(p.id)}>Details</button></td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                      <div className="user-table-wrap">
+                        <table className="user-table user-table-compact">
+                          <thead><tr><th>Tracking #</th><th>Recipient</th><th>Status</th><th></th></tr></thead>
+                          <tbody>
+                            {dashboard.recentOrders.map((p) => (
+                              <tr key={p.id}>
+                                <td style={{ whiteSpace: 'nowrap' }}><strong>{p.trackingNumber}</strong></td>
+                                <td>{p.recipientName}<div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>{p.destinationCity}</div></td>
+                                <td><span className="status-pill status-pill-info">{p.status}</span></td>
+                                <td><button className="text-button" type="button" onClick={() => setSelectedParcelId(p.id)}>Details</button></td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     )}
                   </section>
 
-                  <section className="content-card" style={{ padding: 18 }}>
+                  <section className="content-card dashboard-card">
                     <div className="card-header"><h2>Recent Tracking Updates</h2></div>
                     {dashboard.recentUpdates.length === 0 ? (
-                      <p className="muted">No tracking activity recorded yet.</p>
+                      <p className="muted dashboard-card-empty">No tracking activity recorded yet.</p>
                     ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      <div className="dashboard-card-body">
                         {dashboard.recentUpdates.slice(0, 6).map((u) => (
-                          <div key={u.id} style={{ padding: 10, background: '#F8FAFC', borderRadius: 8, borderLeft: '3px solid #1769E8' }}>
+                          <div key={u.id} style={{ padding: 10, background: 'var(--color-surface-subtle)', borderRadius: 8, borderLeft: '3px solid var(--color-brand-500)' }}>
                             <div style={{ fontSize: 12, fontWeight: 700 }}>{u.eventType} · {new Date(u.eventTime).toLocaleString()}</div>
                             <div style={{ fontSize: 13 }}>{u.description}</div>
                           </div>
@@ -304,7 +306,7 @@ export function CustomerPortal({
               <input className="input" placeholder="Enter tracking number (e.g. RIQ-2026-000001)" value={trackInput} onChange={(e) => setTrackInput(e.target.value)} />
               <button className="button button-primary" type="submit">Track</button>
             </form>
-            {trackError && <p style={{ color: '#B91C1C', marginTop: 10 }}>{trackError}</p>}
+            {trackError && <p style={{ color: '#B72B3D', marginTop: 10 }}>{trackError}</p>}
             {trackResult && (
               <div className="content-card" style={{ padding: 20, marginTop: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
@@ -316,7 +318,7 @@ export function CustomerPortal({
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {trackResult.timeline.map((t) => (
-                    <div key={t.id} style={{ padding: 10, borderLeft: '3px solid #16B979', background: '#F8FAFC', borderRadius: 6 }}>
+                    <div key={t.id} style={{ padding: 10, borderLeft: '3px solid var(--color-success)', background: 'var(--color-surface-subtle)', borderRadius: 6 }}>
                       <strong>{t.eventType} ({t.status})</strong> — <span className="muted">{new Date(t.eventTime).toLocaleString()}</span>
                       <div>{t.description}</div>
                     </div>
@@ -339,11 +341,11 @@ export function CustomerPortal({
             </div>
             {analytics && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
-                  <div className="content-card" style={{ padding: 16 }}><div className="muted">Total ({analytics.days}d)</div><div style={{ fontSize: 24, fontWeight: 800 }}>{analytics.totalOrders}</div></div>
-                  <div className="content-card" style={{ padding: 16 }}><div className="muted">Delivered</div><div style={{ fontSize: 24, fontWeight: 800, color: '#16B979' }}>{analytics.deliveredCount}</div></div>
-                  <div className="content-card" style={{ padding: 16 }}><div className="muted">In Transit</div><div style={{ fontSize: 24, fontWeight: 800, color: '#1769E8' }}>{analytics.inTransitCount}</div></div>
-                  <div className="content-card" style={{ padding: 16 }}><div className="muted">Completion Rate</div><div style={{ fontSize: 24, fontWeight: 800 }}>{analytics.completionPercentage}%</div></div>
+                <div className="kpi-grid" style={{ marginBottom: 0 }}>
+                  <div className="content-card kpi-card"><div className="kpi-label">Total ({analytics.days}d)</div><div className="kpi-value">{analytics.totalOrders}</div></div>
+                  <div className="content-card kpi-card"><div className="kpi-label">Delivered</div><div className="kpi-value" style={{ color: '#16B979' }}>{analytics.deliveredCount}</div></div>
+                  <div className="content-card kpi-card"><div className="kpi-label">In Transit</div><div className="kpi-value" style={{ color: '#1769E8' }}>{analytics.inTransitCount}</div></div>
+                  <div className="content-card kpi-card"><div className="kpi-label">Completion Rate</div><div className="kpi-value">{analytics.completionPercentage}%</div></div>
                 </div>
                 <div className="content-card" style={{ padding: 18 }}>
                   <h3 style={{ margin: '0 0 12px 0' }}>Daily Activity</h3>
@@ -353,7 +355,7 @@ export function CustomerPortal({
                       return (
                         <div key={d.date} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
                           <div style={{ width: '100%', maxWidth: 28, height: Math.min(110, h), background: '#1769E8', borderRadius: '4px 4px 0 0' }} title={`${d.date}: ${d.created} created, ${d.delivered} delivered`} />
-                          <span style={{ fontSize: 10, color: '#64748B' }}>{d.date.slice(5)}</span>
+                          <span style={{ fontSize: 10, color: 'var(--color-text-muted)' }}>{d.date.slice(5)}</span>
                         </div>
                       )
                     })}
@@ -380,7 +382,7 @@ export function CustomerPortal({
                 <div key={a.id} className="content-card" style={{ padding: 16 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <strong>{a.label || a.city}</strong>
-                    <button type="button" className="text-button" style={{ color: '#B91C1C' }} onClick={() => a.id && deleteSavedAddress(a.id).then(() => setAddresses(addresses.filter((x) => x.id !== a.id)))}>Remove</button>
+                    <button type="button" className="text-button" style={{ color: '#B72B3D' }} onClick={() => a.id && deleteSavedAddress(a.id).then(() => setAddresses(addresses.filter((x) => x.id !== a.id)))}>Remove</button>
                   </div>
                   <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>{a.addressLine1}, {a.city}, {a.state} {a.postalCode}</div>
                 </div>
@@ -390,20 +392,33 @@ export function CustomerPortal({
         )}
 
         {tab === 'notifications' && (
-          <div className="content-card" style={{ padding: 20 }}>
-            <div className="card-header">
-              <h2>Notifications</h2>
+          <>
+            <div className="page-heading">
+              <div>
+                <p className="eyebrow">Updates</p>
+                <h1>Notifications</h1>
+                <p>Stay informed on shipment progress and account updates.</p>
+              </div>
               <button className="button button-secondary" type="button" onClick={() => apiFetch('/api/notifications/read-all', { method: 'PATCH' }).then(loadDashboard)}>
                 Mark all read
               </button>
             </div>
-            {notifications.length === 0 ? <p className="muted">No notifications.</p> : notifications.map((n) => (
-              <div key={n.id} style={{ padding: 12, borderBottom: '1px solid #E2E8F0', opacity: n.read ? 0.7 : 1 }}>
-                <strong>{n.title}</strong> · <span className="muted">{new Date(n.createdAt).toLocaleString()}</span>
-                <div>{n.message}</div>
+            <div className="content-card dashboard-card">
+              <div className="card-header">
+                <h2>Recent Notifications</h2>
               </div>
-            ))}
-          </div>
+              {notifications.length === 0 ? <p className="muted dashboard-card-empty">No notifications.</p> : (
+                <div className="dashboard-card-body">
+                  {notifications.map((n) => (
+                    <div key={n.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--color-border)', opacity: n.read ? 0.7 : 1 }}>
+                      <strong>{n.title}</strong> · <span className="muted">{new Date(n.createdAt).toLocaleString()}</span>
+                      <div>{n.message}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
         )}
 
         {tab === 'profile' && <ProfilePage user={user} onUserUpdated={onUserUpdated} onNavigate={(s) => setTab(s as CustomerTab)} />}

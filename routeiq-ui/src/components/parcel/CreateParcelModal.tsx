@@ -101,7 +101,7 @@ export const CreateParcelModal: React.FC<CreateParcelModalProps> = ({ isOpen, is
 
   return (
     <div style={{
-      position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.48)', zIndex: 1000,
+      position: 'fixed', inset: 0, background: 'rgb(11 27 75 / 45%)', zIndex: 1000,
       display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
     }}>
       <div className="content-card" style={{ width: '100%', maxWidth: 640, maxHeight: '90vh', overflowY: 'auto', padding: 24 }}>

@@ -149,7 +149,7 @@ export const OperationsMap: React.FC<OperationsMapProps> = ({
 
       if (latLngs.length > 0) {
         const polyline = L.polyline(latLngs, {
-          color: '#2F65F6',
+          color: '#1769E8',
           weight: 4.5,
           opacity: 0.85,
           lineJoin: 'round',
@@ -187,15 +187,15 @@ export const OperationsMap: React.FC<OperationsMapProps> = ({
 
         // Popup content on stop click
         const popupHtml = `
-          <div style="font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; font-size: 12px; min-width: 180px; line-height: 1.4;">
-            <div style="font-weight: 700; color: #0F172A; margin-bottom: 4px; font-size: 13px;">
+          <div style="font-family: Google Sans, ui-sans-serif, system-ui, sans-serif; font-size: 12px; min-width: 180px; line-height: 1.4;">
+            <div style="font-weight: 700; color: #0B1B4B; margin-bottom: 4px; font-size: 13px;">
               Stop #${stop.stopOrder}: ${stop.recipientName}
             </div>
-            <div style="color: #475569; margin-bottom: 3px;">Address: ${stop.address}</div>
-            <div style="color: #64748B;">Tracking: <strong>${stop.parcelTrackingNumber}</strong> (${stop.packageWeightKg} kg)</div>
-            <div style="color: #64748B;">ETA: <strong>${stop.estimatedArrival}</strong></div>
+            <div style="color: #314268; margin-bottom: 3px;">Address: ${stop.address}</div>
+            <div style="color: #68789D;">Tracking: <strong>${stop.parcelTrackingNumber}</strong> (${stop.packageWeightKg} kg)</div>
+            <div style="color: #68789D;">ETA: <strong>${stop.estimatedArrival}</strong></div>
             <div style="margin-top: 6px;">
-              <span style="background-color: ${isCompleted ? '#D1FAE5' : '#E0E7FF'}; color: ${isCompleted ? '#065F46' : '#3730A3'}; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 10px;">
+              <span style="background-color: ${isCompleted ? '#E3F8EF' : '#EEE9FF'}; color: ${isCompleted ? '#087A51' : '#5636C5'}; padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 10px;">
                 ${stop.status}
               </span>
             </div>
@@ -247,7 +247,7 @@ export const OperationsMap: React.FC<OperationsMapProps> = ({
     <div className="dispatch-card">
       <div className="dispatch-card-header">
         <div className="dispatch-card-header-left">
-          <MapPinIcon size={20} color="#2F65F6" />
+          <MapPinIcon size={20} color="#1769E8" />
           <span className="dispatch-card-title">Operations Map</span>
         </div>
 
@@ -308,18 +308,18 @@ export const OperationsMap: React.FC<OperationsMapProps> = ({
             right: '16px',
             zIndex: 10,
             backgroundColor: '#FFFFFF',
-            border: '1px solid #CBD5E1',
-            borderRadius: '8px',
+            border: '1px solid var(--color-border-strong)',
+            borderRadius: 'var(--control-radius)',
             padding: '6px 12px',
             fontSize: '11px',
-            fontWeight: 700,
-            color: '#1E293B',
-            boxShadow: '0 2px 8px rgba(15, 23, 42, 0.12)',
+            fontWeight: 600,
+            color: 'var(--color-text-primary)',
+            boxShadow: 'var(--card-shadow)',
             cursor: 'pointer',
           }}
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <TargetIcon size={14} color="#1E293B" />
+            <TargetIcon size={14} color="var(--color-brand-600)" />
             <span>Recenter Route</span>
           </span>
         </button>

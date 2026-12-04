@@ -20,25 +20,25 @@ export const MetricCards: React.FC<MetricCardsProps> = ({
     {
       title: 'Total Parcels',
       value: loading ? '...' : totalParcels,
-      icon: <BoxParcelIcon size={22} color="#2F65F6" />,
+      icon: <BoxParcelIcon size={22} color="#1769E8" />,
       colorClass: 'dispatch-kpi-icon-blue',
     },
     {
       title: 'Active Drivers',
       value: loading ? '...' : activeDrivers,
-      icon: <DriverUsersIcon size={22} color="#10B981" />,
+      icon: <DriverUsersIcon size={22} color="#16B979" />,
       colorClass: 'dispatch-kpi-icon-green',
     },
     {
       title: 'Available Vehicles',
       value: loading ? '...' : availableVehicles,
-      icon: <VehicleCarIcon size={22} color="#F97316" />,
+      icon: <VehicleCarIcon size={22} color="#F59A18" />,
       colorClass: 'dispatch-kpi-icon-orange',
     },
     {
       title: 'Completed Deliveries',
       value: loading ? '...' : completedDeliveries,
-      icon: <CheckCircleIcon size={22} color="#8B5CF6" />,
+      icon: <CheckCircleIcon size={22} color="#7354E8" />,
       colorClass: 'dispatch-kpi-icon-purple',
     },
   ];

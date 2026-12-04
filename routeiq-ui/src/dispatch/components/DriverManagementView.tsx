@@ -179,29 +179,21 @@ export const DriverManagementView: React.FC<DriverManagementViewProps> = ({ assi
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div className="dispatch-card" style={{ padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: '#0F172A' }}>Driver, Vehicle &amp; Fleet Management</h2>
-          <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: '#64748B' }}>
-            Verify driver licences, manage vehicle fleet &amp; document expiry, and monitor active dispatch capacity.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          {(['drivers', 'vehicles', 'assignments'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              className={subTab === t ? 'dispatch-btn dispatch-btn-primary' : 'dispatch-btn dispatch-btn-secondary'}
-              onClick={() => setSubTab(t)}
-            >
-              {t === 'drivers' ? `Drivers (${drivers.length})` : t === 'vehicles' ? `Vehicles (${vehicles.length})` : `Active Assignments (${assignments.length})`}
-            </button>
-          ))}
-        </div>
+      <div className="dispatch-card" style={{ padding: 14, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        {(['drivers', 'vehicles', 'assignments'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            className={subTab === t ? 'dispatch-btn dispatch-btn-primary' : 'dispatch-btn dispatch-btn-secondary'}
+            onClick={() => setSubTab(t)}
+          >
+            {t === 'drivers' ? `Drivers (${drivers.length})` : t === 'vehicles' ? `Vehicles (${vehicles.length})` : `Active Assignments (${assignments.length})`}
+          </button>
+        ))}
       </div>
 
-      {err && <div className="dispatch-card" style={{ padding: 12, color: '#B91C1C', background: '#FEF2F2' }}>{err}</div>}
-      {msg && <div className="dispatch-card" style={{ padding: 12, color: '#065F46', background: '#ECFDF5' }}>{msg}</div>}
+      {err && <div className="dispatch-card" style={{ padding: 12, color: '#B72B3D', background: 'var(--color-danger-soft)' }}>{err}</div>}
+      {msg && <div className="dispatch-card" style={{ padding: 12, color: '#087A51', background: 'var(--color-success-soft)' }}>{msg}</div>}
 
       {subTab === 'drivers' && (
         <>
@@ -222,16 +214,16 @@ export const DriverManagementView: React.FC<DriverManagementViewProps> = ({ assi
               </thead>
               <tbody>
                 {drivers.length === 0 ? (
-                  <tr><td colSpan={5} style={{ textAlign: 'center', padding: 24, color: '#64748B' }}>No drivers found.</td></tr>
+                  <tr><td colSpan={5} style={{ textAlign: 'center', padding: 24, color: 'var(--color-text-muted)' }}>No drivers found.</td></tr>
                 ) : drivers.map((d) => (
                   <tr key={d.id}>
                     <td>
                       <strong>{d.displayName || d.username}</strong>
-                      <div style={{ fontSize: 12, color: '#64748B' }}>{d.email} {d.phoneNumber ? `· ${d.phoneNumber}` : ''}</div>
+                      <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>{d.email} {d.phoneNumber ? `· ${d.phoneNumber}` : ''}</div>
                     </td>
                     <td>
                       <div>{d.licenseNumber || 'Not provided'}</div>
-                      <div style={{ fontSize: 11, color: d.licenseExpired ? '#B91C1C' : '#64748B' }}>
+                      <div style={{ fontSize: 11, color: d.licenseExpired ? '#B72B3D' : 'var(--color-text-muted)' }}>
                         Exp: {d.licenseExpiryDate || '—'} {d.licenseExpired ? '(EXPIRED)' : ''}
                         {d.hasLicenseDocument && (
                           <> · <a href={`/api/drivers/${d.id}/document`} target="_blank" rel="noreferrer">View Doc</a></>
@@ -241,18 +233,18 @@ export const DriverManagementView: React.FC<DriverManagementViewProps> = ({ assi
                     <td>{d.availabilityStatus}</td>
                     <td>
                       <span className="status-pill status-pill-info">{d.approvalStatus}</span>
-                      {d.rejectionReason && <div style={{ fontSize: 11, color: '#B91C1C' }}>{d.rejectionReason}</div>}
+                      {d.rejectionReason && <div style={{ fontSize: 11, color: '#B72B3D' }}>{d.rejectionReason}</div>}
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                         {d.approvalStatus === 'PENDING' && (
                           <>
-                            <button type="button" className="dispatch-btn dispatch-btn-primary" style={{ padding: '4px 10px', fontSize: 12 }} onClick={() => handleApproveDriver(d.id)}>Approve</button>
-                            <button type="button" className="dispatch-btn" style={{ padding: '4px 10px', fontSize: 12, background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FCA5A5' }} onClick={() => handleRejectDriver(d.id)}>Reject</button>
+                            <button type="button" className="dispatch-btn dispatch-btn-primary" style={{ padding: '4px 10px', fontSize: 12, minHeight: 32 }} onClick={() => handleApproveDriver(d.id)}>Approve</button>
+                            <button type="button" className="dispatch-btn" style={{ padding: '4px 10px', fontSize: 12, minHeight: 32, background: 'var(--color-danger-soft)', color: '#B72B3D', border: '1px solid #FCA5A5' }} onClick={() => handleRejectDriver(d.id)}>Reject</button>
                           </>
                         )}
                         {(d.approvalStatus === 'APPROVED' || d.approvalStatus === 'SUSPENDED') && (
-                          <button type="button" className="dispatch-btn dispatch-btn-secondary" style={{ padding: '4px 10px', fontSize: 12 }} onClick={() => handleDriverSuspendToggle(d)}>
+                          <button type="button" className="dispatch-btn dispatch-btn-secondary" style={{ padding: '4px 10px', fontSize: 12, minHeight: 32 }} onClick={() => handleDriverSuspendToggle(d)}>
                             {d.approvalStatus === 'SUSPENDED' ? 'Reactivate' : 'Suspend'}
                           </button>
                         )}
@@ -312,7 +304,7 @@ export const DriverManagementView: React.FC<DriverManagementViewProps> = ({ assi
               </thead>
               <tbody>
                 {vehicles.length === 0 ? (
-                  <tr><td colSpan={6} style={{ textAlign: 'center', padding: 24, color: '#64748B' }}>No vehicles registered.</td></tr>
+                  <tr><td colSpan={6} style={{ textAlign: 'center', padding: 24, color: 'var(--color-text-muted)' }}>No vehicles registered.</td></tr>
                 ) : vehicles.map((v) => (
                   <tr key={v.id}>
                     <td><strong>{v.registrationNumber}</strong></td>
@@ -320,24 +312,24 @@ export const DriverManagementView: React.FC<DriverManagementViewProps> = ({ assi
                     <td>{v.maxLoadCapacityKg} kg</td>
                     <td>
                       {v.hasExpiredDocuments ? (
-                        <span style={{ color: '#B91C1C', fontWeight: 700, fontSize: 12 }}>Expired Doc!</span>
+                        <span style={{ color: '#B72B3D', fontWeight: 700, fontSize: 12 }}>Expired Doc!</span>
                       ) : v.hasExpiringDocuments ? (
-                        <span style={{ color: '#B45309', fontWeight: 700, fontSize: 12 }}>Expiring Soon</span>
+                        <span style={{ color: '#A96100', fontWeight: 700, fontSize: 12 }}>Expiring Soon</span>
                       ) : (
-                        <span style={{ color: '#047857', fontSize: 12 }}>Valid</span>
+                        <span style={{ color: '#087A51', fontSize: 12, fontWeight: 600 }}>Valid</span>
                       )}
                     </td>
                     <td><span className="status-pill status-pill-info">{v.status}</span></td>
                     <td>
                       <div style={{ display: 'flex', gap: 6 }}>
                         {v.status !== 'AVAILABLE' && v.status !== 'IN_USE' && (
-                          <button type="button" className="dispatch-btn dispatch-btn-secondary" style={{ padding: '4px 8px', fontSize: 11 }} onClick={() => handleVehicleStatus(v.id, 'AVAILABLE')}>Mark Available</button>
+                          <button type="button" className="dispatch-btn dispatch-btn-secondary" style={{ padding: '4px 8px', fontSize: 11, minHeight: 30 }} onClick={() => handleVehicleStatus(v.id, 'AVAILABLE')}>Mark Available</button>
                         )}
                         {v.status === 'AVAILABLE' && (
-                          <button type="button" className="dispatch-btn dispatch-btn-secondary" style={{ padding: '4px 8px', fontSize: 11 }} onClick={() => handleVehicleStatus(v.id, 'MAINTENANCE')}>Maintenance</button>
+                          <button type="button" className="dispatch-btn dispatch-btn-secondary" style={{ padding: '4px 8px', fontSize: 11, minHeight: 30 }} onClick={() => handleVehicleStatus(v.id, 'MAINTENANCE')}>Maintenance</button>
                         )}
                         {v.status !== 'INACTIVE' && v.status !== 'IN_USE' && (
-                          <button type="button" className="dispatch-btn" style={{ padding: '4px 8px', fontSize: 11, background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FCA5A5' }} onClick={() => handleVehicleStatus(v.id, 'INACTIVE')}>Deactivate</button>
+                          <button type="button" className="dispatch-btn" style={{ padding: '4px 8px', fontSize: 11, minHeight: 30, background: 'var(--color-danger-soft)', color: '#B72B3D', border: '1px solid #FCA5A5' }} onClick={() => handleVehicleStatus(v.id, 'INACTIVE')}>Deactivate</button>
                         )}
                       </div>
                     </td>
@@ -350,43 +342,39 @@ export const DriverManagementView: React.FC<DriverManagementViewProps> = ({ assi
       )}
 
       {subTab === 'assignments' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 18 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 18 }}>
           {assignments.length === 0 ? (
-            <div className="dispatch-card" style={{ padding: 24, color: '#64748B' }}>No active fleet assignments yet.</div>
+            <div className="dispatch-card" style={{ padding: 24, color: 'var(--color-text-muted)' }}>No active fleet assignments yet.</div>
           ) : assignments.map((a) => {
             const isHighLoad = a.capacityUtilizationPercentage >= 85;
             return (
               <div key={a.id} className="dispatch-card" style={{ padding: 20 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>{a.driverName}</h3>
-                    <span style={{ fontSize: '12px', color: '#64748B' }}>{a.assignmentCode}</span>
+                    <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>{a.driverName}</h3>
+                    <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>{a.assignmentCode}</span>
                   </div>
-                  <span style={{
-                    padding: '3px 10px', borderRadius: 12, fontSize: '11px', fontWeight: 700,
-                    backgroundColor: isHighLoad ? '#FEF2F2' : '#F0FDF4',
-                    color: isHighLoad ? '#B91C1C' : '#166534',
-                  }}>
+                  <span className={`status-pill ${isHighLoad ? 'status-pill-danger' : 'status-pill-success'}`}>
                     {a.status}
                   </span>
                 </div>
-                <div style={{ fontSize: '12px', color: '#334155', marginBottom: 12 }}>
+                <div style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginBottom: 12 }}>
                   Vehicle: <strong>{a.vehiclePlate}</strong> ({a.vehicleType})
                 </div>
                 <div style={{ marginBottom: 10 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: 4 }}>
-                    <span style={{ color: '#64748B' }}>Weight Capacity:</span>
-                    <span style={{ fontWeight: 700, color: isHighLoad ? '#B91C1C' : '#0F172A' }}>
+                    <span style={{ color: 'var(--color-text-muted)' }}>Weight Capacity:</span>
+                    <span style={{ fontWeight: 700, color: isHighLoad ? '#B72B3D' : 'var(--color-text-primary)' }}>
                       {a.currentWeightKg} / {a.maxWeightKg} kg ({a.capacityUtilizationPercentage}%)
                     </span>
                   </div>
                   <div className="dispatch-progress-bar">
-                    <div className="dispatch-progress-fill" style={{ width: `${Math.min(100, a.capacityUtilizationPercentage)}%`, backgroundColor: isHighLoad ? '#EF4444' : '#10B981' }} />
+                    <div className="dispatch-progress-fill" style={{ width: `${Math.min(100, a.capacityUtilizationPercentage)}%`, backgroundColor: isHighLoad ? '#E84654' : '#16B979' }} />
                   </div>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#64748B', borderTop: '1px solid #F1F5F9', paddingTop: 10 }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><MapPinIcon size={14} color="#64748B" /> {a.clusterName}</span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><BoxParcelIcon size={14} color="#64748B" /> {a.assignedParcelsCount} parcels</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--color-text-muted)', borderTop: '1px solid var(--color-border)', paddingTop: 10 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><MapPinIcon size={14} color="#68789D" /> {a.clusterName}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><BoxParcelIcon size={14} color="#68789D" /> {a.assignedParcelsCount} parcels</span>
                 </div>
               </div>
             );

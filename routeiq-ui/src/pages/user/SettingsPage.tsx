@@ -45,7 +45,7 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
   }
 
   return (
-    <div className="dashboard-main page-content">
+    <div className="page-content">
       <div className="page-heading">
         <div>
           <p className="eyebrow">Account</p>

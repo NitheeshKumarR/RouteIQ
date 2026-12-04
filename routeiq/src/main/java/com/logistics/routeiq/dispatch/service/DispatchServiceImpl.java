@@ -37,6 +37,49 @@ public class DispatchServiceImpl implements DispatchService {
 			List.of("PENDING", "ACTIVE", "OPTIMIZED", "ASSIGNED", "DISPATCHED");
 	private static final String[] CLUSTER_COLORS = {"#2F65F6", "#16B979", "#F59A18", "#7354E8", "#0EA5E9", "#EC4899"};
 
+	private static final Map<String, double[]> KNOWN_CITY_COORDS = Map.ofEntries(
+			Map.entry("chennai", new double[]{13.0827, 80.2707}),
+			Map.entry("kumbakonam", new double[]{10.9601, 79.3845}),
+			Map.entry("thanjavur", new double[]{10.7870, 79.1378}),
+			Map.entry("trichy", new double[]{10.7905, 78.7047}),
+			Map.entry("tiruchirappalli", new double[]{10.7905, 78.7047}),
+			Map.entry("madurai", new double[]{9.9252, 78.1198}),
+			Map.entry("coimbatore", new double[]{11.0168, 76.9558}),
+			Map.entry("salem", new double[]{11.6643, 78.1460}),
+			Map.entry("erode", new double[]{11.3410, 77.7172}),
+			Map.entry("tiruppur", new double[]{11.1085, 77.3411}),
+			Map.entry("vellore", new double[]{12.9165, 79.1325}),
+			Map.entry("tirunelveli", new double[]{8.7139, 77.7567}),
+			Map.entry("thoothukudi", new double[]{8.7642, 78.1348}),
+			Map.entry("nagercoil", new double[]{8.1833, 77.4119}),
+			Map.entry("puducherry", new double[]{11.9416, 79.8083}),
+			Map.entry("pondicherry", new double[]{11.9416, 79.8083}),
+			Map.entry("hosur", new double[]{12.7409, 77.8253}),
+			Map.entry("karur", new double[]{10.9601, 78.0766}),
+			Map.entry("dindigul", new double[]{10.3673, 77.9803}),
+			Map.entry("cuddalore", new double[]{11.7480, 79.7714}),
+			Map.entry("kanchipuram", new double[]{12.8342, 79.7036}),
+			Map.entry("bengaluru", new double[]{12.9716, 77.5946}),
+			Map.entry("bangalore", new double[]{12.9716, 77.5946}),
+			Map.entry("mysuru", new double[]{12.2958, 76.6394}),
+			Map.entry("mysore", new double[]{12.2958, 76.6394}),
+			Map.entry("hyderabad", new double[]{17.3850, 78.4867}),
+			Map.entry("vijayawada", new double[]{16.5062, 80.6480}),
+			Map.entry("visakhapatnam", new double[]{17.6868, 83.2185}),
+			Map.entry("kochi", new double[]{9.9312, 76.2673}),
+			Map.entry("thiruvananthapuram", new double[]{8.5241, 76.9366}),
+			Map.entry("mumbai", new double[]{19.0760, 72.8777}),
+			Map.entry("pune", new double[]{18.5204, 73.8567}),
+			Map.entry("delhi", new double[]{28.6139, 77.2090}),
+			Map.entry("new delhi", new double[]{28.6139, 77.2090}),
+			Map.entry("noida", new double[]{28.5355, 77.3910}),
+			Map.entry("gurugram", new double[]{28.4595, 77.0266}),
+			Map.entry("ahmedabad", new double[]{23.0225, 72.5714}),
+			Map.entry("surat", new double[]{21.1702, 72.8311}),
+			Map.entry("jaipur", new double[]{26.9124, 75.7873}),
+			Map.entry("kolkata", new double[]{22.5726, 88.3639})
+	);
+
 	private final ClusterRepository clusterRepository;
 	private final ClusterParcelRepository clusterParcelRepository;
 	private final AssignmentRepository assignmentRepository;
@@ -217,7 +260,14 @@ public class DispatchServiceImpl implements DispatchService {
 			if (alreadyClustered.contains(p.getId())) continue;
 			DeliveryAddress addr = p.getDeliveryAddress();
 			if (addr.getLatitude() == null || addr.getLongitude() == null) {
-				needsGeocoding.add(p.getTrackingNumber());
+				double[] resolved = resolveCityFallbackCoordinates(addr.getCity(), p.getId());
+				if (resolved != null) {
+					addr.setLatitude(resolved[0]);
+					addr.setLongitude(resolved[1]);
+					eligibleWithCoords.add(p);
+				} else {
+					needsGeocoding.add(p.getTrackingNumber());
+				}
 			} else {
 				eligibleWithCoords.add(p);
 			}
@@ -236,7 +286,8 @@ public class DispatchServiceImpl implements DispatchService {
 		List<Cluster> createdDtos = new ArrayList<>();
 		int clusteredCount = 0;
 
-		long existingCount = clusterRepository.count();
+		long seq = clusterRepository.count();
+		int year = LocalDate.now().getYear();
 		int idx = 0;
 		for (List<GeoUtils.GeoPoint> group : rawGroups) {
 			idx++;
@@ -250,9 +301,10 @@ public class DispatchServiceImpl implements DispatchService {
 			String zone = groupParcels.get(0).getDeliveryAddress().getCity();
 			String priority = computeClusterPriority(groupParcels);
 
+			String clusterCode = generateUniqueClusterCode(year, seq + idx);
 			ClusterEntity cluster = new ClusterEntity();
-			cluster.setClusterCode(String.format("CL-%d-%03d", LocalDate.now().getYear(), existingCount + idx));
-			cluster.setName(zone + " Zone #" + (existingCount + idx));
+			cluster.setClusterCode(clusterCode);
+			cluster.setName(zone + " Zone #" + extractCodeNumber(clusterCode, seq + idx));
 			cluster.setZone(zone);
 			cluster.setParcelCount(groupParcels.size());
 			cluster.setTotalWeightKg(Math.round(totalWeight * 100.0) / 100.0);
@@ -260,7 +312,7 @@ public class DispatchServiceImpl implements DispatchService {
 			cluster.setCenterLongitude(Math.round(centerLon * 100000.0) / 100000.0);
 			cluster.setRadiusMeters(Math.round(maxRadiusM));
 			cluster.setStatus("ACTIVE");
-			cluster.setColor(CLUSTER_COLORS[(int) ((existingCount + idx - 1) % CLUSTER_COLORS.length)]);
+			cluster.setColor(CLUSTER_COLORS[(int) ((seq + idx - 1) % CLUSTER_COLORS.length)]);
 			cluster.setPriority(priority);
 			ClusterEntity savedCluster = clusterRepository.save(cluster);
 
@@ -316,17 +368,34 @@ public class DispatchServiceImpl implements DispatchService {
 		ClusterEntity cluster = clusterRepository.findById(clusterId)
 				.orElseThrow(() -> new NoSuchElementException("Cluster not found: " + clusterId));
 		double weight = cluster.getTotalWeightKg();
+		LocalDate today = LocalDate.now();
 		return vehicleRepository.findByStatus(VehicleStatus.AVAILABLE).stream()
 				.filter(v -> assignmentRepository.findByVehicleIdAndStatusIn(v.getId(), ACTIVE_ASSIGNMENT_STATUSES).isEmpty())
 				.map(v -> {
-					double util = v.getMaxLoadCapacityKg() > 0
-							? Math.round((weight / v.getMaxLoadCapacityKg()) * 1000.0) / 10.0
+					double maxLoad = v.getMaxLoadCapacityKg();
+					double util = maxLoad > 0
+							? Math.round((weight / maxLoad) * 1000.0) / 10.0
 							: 100.0;
+					double remaining = Math.max(0.0, Math.round((maxLoad - weight) * 100.0) / 100.0);
+					boolean expiredDocs = (v.getInsuranceExpiryDate() != null && !v.getInsuranceExpiryDate().isAfter(today))
+							|| (v.getFitnessCertificateExpiryDate() != null && !v.getFitnessCertificateExpiryDate().isAfter(today))
+							|| (v.getPollutionCertificateExpiryDate() != null && !v.getPollutionCertificateExpiryDate().isAfter(today));
 					return new VehicleFitDto(
-							v.getId(), v.getRegistrationNumber(), v.getVehicleType().name(),
-							v.getMaxLoadCapacityKg(), util, weight <= v.getMaxLoadCapacityKg());
+							v.getId(),
+							v.getRegistrationNumber(),
+							v.getVehicleType().name(),
+							v.getBrand(),
+							v.getModel(),
+							v.getManufacturingYear(),
+							v.getFuelType(),
+							maxLoad,
+							remaining,
+							util,
+							weight <= maxLoad,
+							expiredDocs);
 				})
 				.sorted(Comparator.comparing(VehicleFitDto::fitsCluster).reversed()
+						.thenComparing(VehicleFitDto::hasExpiredDocuments)
 						.thenComparingDouble(VehicleFitDto::maxLoadCapacityKg))
 				.toList();
 	}
@@ -475,8 +544,19 @@ public class DispatchServiceImpl implements DispatchService {
 			if (!assignmentRepository.findByClusterIdAndStatusIn(cluster.getId(), ACTIVE_ASSIGNMENT_STATUSES).isEmpty()) {
 				continue;
 			}
+			List<Parcel> eligibleParcels = clusterParcelRepository.findByClusterId(cluster.getId()).stream()
+					.map(ClusterParcelEntity::getParcel)
+					.filter(p -> p.getStatus() == ParcelStatus.CREATED && p.getCurrentAssignmentId() == null)
+					.toList();
+			if (eligibleParcels.isEmpty()) {
+				continue;
+			}
+			double clusterWeight = eligibleParcels.stream()
+					.mapToDouble(p -> p.getWeightKg().doubleValue())
+					.sum();
+
 			Optional<Vehicle> bestVehicle = vehicleRepository.findByStatus(VehicleStatus.AVAILABLE).stream()
-					.filter(v -> v.getMaxLoadCapacityKg() >= cluster.getTotalWeightKg())
+					.filter(v -> v.getMaxLoadCapacityKg() >= clusterWeight)
 					.filter(v -> assignmentRepository.findByVehicleIdAndStatusIn(v.getId(), ACTIVE_ASSIGNMENT_STATUSES).isEmpty())
 					.min(Comparator.comparingDouble(Vehicle::getMaxLoadCapacityKg));
 
@@ -1329,8 +1409,60 @@ public class DispatchServiceImpl implements DispatchService {
 		return (int) Math.max(5, Math.round(travelMins) + stopCount * 4L);
 	}
 
+	private double[] resolveCityFallbackCoordinates(String city, Long parcelId) {
+		if (city == null || city.isBlank()) return null;
+		String key = city.trim().toLowerCase();
+		double[] base = KNOWN_CITY_COORDS.get(key);
+		if (base == null) {
+			for (Map.Entry<String, double[]> entry : KNOWN_CITY_COORDS.entrySet()) {
+				if (key.contains(entry.getKey())) {
+					base = entry.getValue();
+					break;
+				}
+			}
+		}
+		if (base == null) return null;
+		// Tiny deterministic spread (~200-600m) so parcels in the same city stay in one cluster without overlapping on the map
+		long seed = parcelId != null ? parcelId : 1L;
+		double latOffset = ((seed % 7) - 3) * 0.0022;
+		double lonOffset = (((seed / 7) % 7) - 3) * 0.0022;
+		return new double[]{
+				Math.round((base[0] + latOffset) * 100000.0) / 100000.0,
+				Math.round((base[1] + lonOffset) * 100000.0) / 100000.0
+		};
+	}
+
+	private String generateUniqueClusterCode(int year, long startSeq) {
+		long seq = Math.max(1L, startSeq);
+		while (true) {
+			String code = String.format("CL-%d-%03d", year, seq);
+			if (clusterRepository.findByClusterCode(code).isEmpty()) {
+				return code;
+			}
+			seq++;
+		}
+	}
+
+	private long extractCodeNumber(String code, long fallback) {
+		int lastDash = code.lastIndexOf('-');
+		if (lastDash >= 0 && lastDash + 1 < code.length()) {
+			try {
+				return Long.parseLong(code.substring(lastDash + 1));
+			} catch (NumberFormatException ignored) {}
+		}
+		return fallback;
+	}
+
 	private String generateAssignmentCode() {
-		return String.format("ASG-%d-%04d", LocalDate.now().getYear(), assignmentRepository.count() + 1);
+		int year = LocalDate.now().getYear();
+		long seq = Math.max(1L, assignmentRepository.count() + 1);
+		while (true) {
+			String code = String.format("ASG-%d-%04d", year, seq);
+			if (assignmentRepository.findByAssignmentCode(code).isEmpty()) {
+				return code;
+			}
+			seq++;
+		}
 	}
 
 	private String resolveDriverName(Driver driver) {

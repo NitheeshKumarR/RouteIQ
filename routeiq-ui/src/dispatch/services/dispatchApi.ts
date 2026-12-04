@@ -21,9 +21,30 @@ export type VehicleFit = {
   vehicleId: number;
   registrationNumber: string;
   vehicleType: string;
+  brand?: string;
+  model?: string;
+  manufacturingYear?: number;
+  fuelType?: string;
   maxLoadCapacityKg: number;
+  remainingCapacityKg: number;
   utilizationPercentage: number;
   fitsCluster: boolean;
+  hasExpiredDocuments: boolean;
+};
+
+export type FleetVehicle = {
+  id: number;
+  registrationNumber: string;
+  vehicleType: string;
+  brand?: string;
+  model?: string;
+  manufacturingYear?: number;
+  colour?: string;
+  fuelType?: string;
+  maxLoadCapacityKg: number;
+  status: string;
+  hasExpiredDocuments: boolean;
+  hasExpiringDocuments: boolean;
 };
 
 export type EligibleDriver = {
@@ -147,4 +168,13 @@ export async function checkVehicleCapacity(request: CapacityCheckRequest): Promi
 
 export async function fetchDispatchAnalytics(): Promise<DispatchAnalytics> {
   return apiFetch('/api/dispatch/analytics');
+}
+
+export async function fetchFleetVehicles(): Promise<FleetVehicle[]> {
+  try {
+    const res = await apiFetch<{ content: FleetVehicle[] }>('/api/vehicles?size=100');
+    return res.content || [];
+  } catch {
+    return [];
+  }
 }

@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  LogoIcon,
   DashboardGridIcon,
   BoxParcelIcon,
   DriverUsersIcon,
@@ -8,7 +7,7 @@ import {
   AnalyticsChartIcon,
   SettingsGearIcon,
   LogoutDoorIcon,
-  ChevronRightIcon,
+  ZapIcon,
 } from './Icons';
 
 interface SidebarProps {
@@ -18,24 +17,25 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ activeNav = 'Dashboard', onNavClick }) => {
   const navItems = [
-    { label: 'Dashboard', icon: <DashboardGridIcon size={18} />, hasChevron: false },
-    { label: 'Parcel Management', icon: <BoxParcelIcon size={18} />, hasChevron: true },
-    { label: 'Driver Management', icon: <DriverUsersIcon size={18} />, hasChevron: true },
-    { label: 'User Management', icon: <DriverUsersIcon size={18} />, hasChevron: false },
-    { label: 'Reassignment', icon: <ReassignmentSyncIcon size={18} />, hasChevron: false },
-    { label: 'Analytics', icon: <AnalyticsChartIcon size={18} />, hasChevron: false },
-    { label: 'Settings', icon: <SettingsGearIcon size={18} />, hasChevron: false },
+    { label: 'Dashboard', icon: <DashboardGridIcon size={18} /> },
+    { label: 'Dispatch Console', icon: <ZapIcon size={18} /> },
+    { label: 'Parcel Management', icon: <BoxParcelIcon size={18} /> },
+    { label: 'Driver Management', icon: <DriverUsersIcon size={18} /> },
+    { label: 'User Management', icon: <DriverUsersIcon size={18} /> },
+    { label: 'Reassignment', icon: <ReassignmentSyncIcon size={18} /> },
+    { label: 'Analytics', icon: <AnalyticsChartIcon size={18} /> },
+    { label: 'Settings', icon: <SettingsGearIcon size={18} /> },
   ];
 
   return (
     <aside className="dispatch-sidebar">
       <div>
         <div className="dispatch-sidebar-logo">
-          <LogoIcon size={30} />
-          <span className="dispatch-sidebar-brand">RouteIQ</span>
+          <span className="brand-mark brand-mark-small">R</span>
+          <span className="brand-wordmark">Route<span>IQ</span></span>
         </div>
 
-        <nav className="dispatch-sidebar-nav">
+        <nav className="dispatch-sidebar-nav" aria-label="Admin navigation">
           {navItems.map((item) => {
             const isActive = activeNav === item.label;
             return (
@@ -49,11 +49,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeNav = 'Dashboard', onNav
                   {item.icon}
                   <span>{item.label}</span>
                 </div>
-                {item.hasChevron && (
-                  <span className="dispatch-nav-chevron">
-                    <ChevronRightIcon size={14} />
-                  </span>
-                )}
               </button>
             );
           })}
@@ -68,7 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeNav = 'Dashboard', onNav
         >
           <div className="dispatch-nav-item-content">
             <LogoutDoorIcon size={18} />
-            <span>Logout</span>
+            <span>Sign out</span>
           </div>
         </button>
       </div>

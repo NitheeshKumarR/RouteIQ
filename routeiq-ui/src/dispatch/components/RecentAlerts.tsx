@@ -16,7 +16,7 @@ export const RecentAlerts: React.FC<RecentAlertsProps> = ({ alerts = [], onViewA
     <div className="dispatch-card">
       <div className="dispatch-card-header">
         <div className="dispatch-card-header-left">
-          <AlertTriangleIcon size={18} color="#EF4444" />
+          <AlertTriangleIcon size={18} color="#E84654" />
           <span className="dispatch-card-title">Recent Alerts</span>
         </div>
 
@@ -47,7 +47,7 @@ export const RecentAlerts: React.FC<RecentAlertsProps> = ({ alerts = [], onViewA
               style={{
                 marginTop: 12,
                 fontSize: 11,
-                color: '#2F65F6',
+                color: 'var(--color-brand-600)',
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
@@ -84,7 +84,7 @@ export const RecentAlerts: React.FC<RecentAlertsProps> = ({ alerts = [], onViewA
             style={{
               marginTop: 6,
               fontSize: 11,
-              color: '#64748B',
+              color: 'var(--color-text-muted)',
               background: 'none',
               border: 'none',
               cursor: 'pointer',

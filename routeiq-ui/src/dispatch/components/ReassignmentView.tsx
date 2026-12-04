@@ -208,32 +208,22 @@ export const ReassignmentView: React.FC<ReassignmentViewProps> = ({ onRefresh })
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div className="dispatch-card" style={{ padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: '#0F172A' }}>Incidents &amp; Intelligent Disruption Recovery</h2>
-          <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: '#64748B' }}>
-            Review driver incident reports, evaluate Member 3 replacement recommendations, and approve atomic reassignments.
-          </p>
-        </div>
-        <span style={{
-          padding: '6px 14px', borderRadius: 8, fontSize: 12, fontWeight: 700,
-          backgroundColor: '#FEF2F2', color: '#B91C1C', border: '1px solid #FECACA',
-          display: 'inline-flex', alignItems: 'center', gap: 6,
-        }}>
-          <AlertTriangleIcon size={14} color="#B91C1C" />
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <span className="status-pill status-pill-danger" style={{ padding: '4px 12px', fontWeight: 700 }}>
+          <AlertTriangleIcon size={14} color="#B72B3D" />
           <span>{openIncidents} Open Incident(s)</span>
         </span>
       </div>
 
-      {err && <div className="dispatch-card" style={{ padding: 12, color: '#B91C1C', background: '#FEF2F2' }}>{err}</div>}
-      {msg && <div className="dispatch-card" style={{ padding: 12, color: '#065F46', background: '#ECFDF5' }}>{msg}</div>}
+      {err && <div className="dispatch-card" style={{ padding: 12, color: '#B72B3D', background: 'var(--color-danger-soft)' }}>{err}</div>}
+      {msg && <div className="dispatch-card" style={{ padding: 12, color: '#087A51', background: 'var(--color-success-soft)' }}>{msg}</div>}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1.9fr', gap: 18 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 18 }}>
         {/* Left: Incident Queue */}
         <div className="dispatch-card" style={{ padding: 18 }}>
           <h3 style={{ margin: '0 0 12px 0' }}>Reported Incidents ({incidents.length})</h3>
           {incidents.length === 0 ? (
-            <p style={{ color: '#64748B', fontSize: 13 }}>No incidents reported.</p>
+            <p style={{ color: 'var(--color-text-muted)', fontSize: 13 }}>No incidents reported.</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {incidents.map((inc) => {
@@ -244,8 +234,8 @@ export const ReassignmentView: React.FC<ReassignmentViewProps> = ({ onRefresh })
                     onClick={() => setSelectedIncidentId(inc.id)}
                     style={{
                       padding: 12, borderRadius: 10, cursor: 'pointer',
-                      border: selected ? '2px solid #2F65F6' : '1px solid #E2E8F0',
-                      backgroundColor: selected ? '#F0F6FF' : '#FFFFFF',
+                      border: selected ? '2px solid var(--color-brand-500)' : '1px solid var(--color-border)',
+                      backgroundColor: selected ? 'var(--color-brand-50)' : 'var(--color-surface-card)',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700 }}>
@@ -253,8 +243,8 @@ export const ReassignmentView: React.FC<ReassignmentViewProps> = ({ onRefresh })
                       <span className="status-pill status-pill-info">{inc.severity} · {inc.status}</span>
                     </div>
                     <div style={{ fontSize: 13, marginTop: 4 }}>{inc.driverName} {inc.vehiclePlate ? `(${inc.vehiclePlate})` : ''}</div>
-                    <div style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>{inc.description}</div>
-                    <div style={{ fontSize: 11, color: '#475569', marginTop: 4 }}>Priority {inc.priorityScore}/100: {inc.priorityReason}</div>
+                    <div style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 2 }}>{inc.description}</div>
+                    <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginTop: 4 }}>Priority {inc.priorityScore}/100: {inc.priorityReason}</div>
                   </div>
                 );
               })}
@@ -262,10 +252,10 @@ export const ReassignmentView: React.FC<ReassignmentViewProps> = ({ onRefresh })
           )}
         </div>
 
-        {/* Right: Incident Review & Member 3 Replacement Recommendations */}
+        {/* Right: Incident Review & Replacement Recommendations */}
         <div className="dispatch-card" style={{ padding: 20 }}>
           {!currentIncident ? (
-            <p style={{ color: '#64748B' }}>Select an incident to review and manage recovery.</p>
+            <p style={{ color: 'var(--color-text-muted)' }}>Select an incident to review and manage recovery.</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -273,7 +263,7 @@ export const ReassignmentView: React.FC<ReassignmentViewProps> = ({ onRefresh })
                 <span className="status-pill status-pill-info">{currentIncident.status}</span>
               </div>
 
-              <div style={{ fontSize: 13, background: '#F8FAFC', padding: 12, borderRadius: 8 }}>
+              <div style={{ fontSize: 13, background: 'var(--color-surface-subtle)', padding: 12, borderRadius: 10 }}>
                 <div><strong>Driver:</strong> {currentIncident.driverName} · <strong>Assignment:</strong> {currentIncident.assignmentCode || 'None'} · <strong>Vehicle:</strong> {currentIncident.vehiclePlate || 'None'}</div>
                 <div><strong>Location:</strong> {currentIncident.location || 'Not specified'} · <strong>Blocks Delivery:</strong> {currentIncident.blocksDelivery ? 'YES' : 'NO'}</div>
                 <div style={{ marginTop: 4 }}><strong>Description:</strong> {currentIncident.description}</div>
@@ -288,7 +278,7 @@ export const ReassignmentView: React.FC<ReassignmentViewProps> = ({ onRefresh })
                 {(currentIncident.status === 'REPORTED' || currentIncident.status === 'UNDER_REVIEW') && (
                   <>
                     <button type="button" className="dispatch-btn dispatch-btn-primary" disabled={busy} onClick={() => handleIncidentAction('approve')}>Approve Incident</button>
-                    <button type="button" className="dispatch-btn" style={{ background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FCA5A5' }} disabled={busy} onClick={() => handleIncidentAction('reject')}>Reject Incident</button>
+                    <button type="button" className="dispatch-btn" style={{ background: 'var(--color-danger-soft)', color: '#B72B3D', border: '1px solid #FCA5A5' }} disabled={busy} onClick={() => handleIncidentAction('reject')}>Reject Incident</button>
                   </>
                 )}
                 {currentIncident.status === 'APPROVED' && (
@@ -297,17 +287,17 @@ export const ReassignmentView: React.FC<ReassignmentViewProps> = ({ onRefresh })
               </div>
 
               {currentIncident.blocksDelivery && currentIncident.assignmentId && (
-                <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: 14 }}>
-                  <h4 style={{ margin: '0 0 8px 0' }}>Member 3 Replacement Recommendations</h4>
+                <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: 14 }}>
+                  <h4 style={{ margin: '0 0 8px 0' }}>Replacement Recommendations</h4>
                   {!recs ? (
-                    <p style={{ fontSize: 13, color: '#64748B' }}>No recommendations available.</p>
+                    <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>No recommendations available.</p>
                   ) : (
                     <>
-                      <p style={{ fontSize: 12, color: '#475569', marginTop: 0 }}>
+                      <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginTop: 0 }}>
                         {recs.summary} ({recs.remainingParcelCount} undelivered parcels, {recs.remainingWeightKg} kg)
                       </p>
                       {recs.candidates.length === 0 ? (
-                        <div style={{ padding: 10, borderRadius: 8, background: '#FEF2F2', color: '#991B1B', fontSize: 13 }}>
+                        <div style={{ padding: 10, borderRadius: 10, background: 'var(--color-danger-soft)', color: '#B72B3D', fontSize: 13 }}>
                           No eligible replacement drivers or spare-capacity vehicles currently available.
                         </div>
                       ) : (
@@ -316,20 +306,20 @@ export const ReassignmentView: React.FC<ReassignmentViewProps> = ({ onRefresh })
                             <label
                               key={`${c.driverId}-${c.vehicleId}-${idx}`}
                               style={{
-                                display: 'flex', gap: 10, padding: 10, borderRadius: 8, cursor: 'pointer',
-                                border: selectedCandidateIdx === idx ? '2px solid #2F65F6' : '1px solid #E2E8F0',
-                                background: selectedCandidateIdx === idx ? '#EFF6FF' : '#fff',
+                                display: 'flex', gap: 10, padding: 10, borderRadius: 10, cursor: 'pointer',
+                                border: selectedCandidateIdx === idx ? '2px solid var(--color-brand-500)' : '1px solid var(--color-border)',
+                                background: selectedCandidateIdx === idx ? 'var(--color-brand-50)' : 'var(--color-surface-card)',
                               }}
                             >
                               <input type="radio" name="repCandidate" checked={selectedCandidateIdx === idx} onChange={() => setSelectedCandidateIdx(idx)} />
                               <div style={{ fontSize: 12, flex: 1 }}>
                                 <div style={{ fontWeight: 700 }}>
                                   {c.driverName} — {c.vehiclePlate} ({c.vehicleType})
-                                  <span style={{ marginLeft: 8, padding: '2px 6px', borderRadius: 4, background: c.candidateType === 'ACTIVE_ROUTE_SPARE_CAPACITY' ? '#F3E8FF' : '#ECFDF5', color: '#0F172A', fontSize: 10 }}>
+                                  <span style={{ marginLeft: 8, padding: '2px 8px', borderRadius: 999, background: c.candidateType === 'ACTIVE_ROUTE_SPARE_CAPACITY' ? 'var(--color-info-soft)' : 'var(--color-success-soft)', color: c.candidateType === 'ACTIVE_ROUTE_SPARE_CAPACITY' ? '#5636C5' : '#087A51', fontSize: 10 }}>
                                     {c.candidateType === 'ACTIVE_ROUTE_SPARE_CAPACITY' ? 'Active Route Spare Capacity' : 'Dedicated Available'}
                                   </span>
                                 </div>
-                                <div style={{ color: '#475569', marginTop: 2 }}>{c.explanation}</div>
+                                <div style={{ color: 'var(--color-text-secondary)', marginTop: 2 }}>{c.explanation}</div>
                               </div>
                             </label>
                           ))}
@@ -350,7 +340,7 @@ export const ReassignmentView: React.FC<ReassignmentViewProps> = ({ onRefresh })
                             <button
                               type="button"
                               className="dispatch-btn"
-                              style={{ background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FCA5A5' }}
+                              style={{ background: 'var(--color-danger-soft)', color: '#B72B3D', border: '1px solid #FCA5A5' }}
                               disabled={busy}
                               onClick={() => handleRejectReassignment(linkedRequest.id)}
                             >
@@ -360,7 +350,7 @@ export const ReassignmentView: React.FC<ReassignmentViewProps> = ({ onRefresh })
                         </div>
                       )}
                       {linkedRequest && linkedRequest.status !== 'PENDING' && (
-                        <div style={{ marginTop: 10, padding: 10, borderRadius: 8, background: '#ECFDF5', color: '#065F46', fontSize: 13 }}>
+                        <div style={{ marginTop: 10, padding: 10, borderRadius: 10, background: 'var(--color-success-soft)', color: '#087A51', fontSize: 13 }}>
                           Reassignment {linkedRequest.requestCode}: <strong>{linkedRequest.status}</strong> → {linkedRequest.proposedDriverName} ({linkedRequest.proposedVehiclePlate})
                         </div>
                       )}
@@ -374,15 +364,17 @@ export const ReassignmentView: React.FC<ReassignmentViewProps> = ({ onRefresh })
       </div>
 
       {/* Reassignment History */}
-      <div className="dispatch-card" style={{ padding: 18 }}>
-        <h3 style={{ margin: '0 0 10px 0' }}>Reassignment History &amp; Recovery Audit</h3>
+      <div className="dispatch-card" style={{ padding: 0, overflowX: 'auto' }}>
+        <div className="dispatch-card-header">
+          <span className="dispatch-card-title">Reassignment History &amp; Recovery Audit</span>
+        </div>
         <table className="dispatch-activity-table">
           <thead>
             <tr><th>Request</th><th>Incident</th><th>Original</th><th>Replacement</th><th>Status</th><th>Remarks</th></tr>
           </thead>
           <tbody>
             {requests.length === 0 ? (
-              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 16, color: '#64748B' }}>No reassignment requests yet.</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 16, color: 'var(--color-text-muted)' }}>No reassignment requests yet.</td></tr>
             ) : requests.map((r) => (
               <tr key={r.id}>
                 <td><strong>{r.requestCode}</strong></td>
