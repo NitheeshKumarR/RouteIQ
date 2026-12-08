@@ -1,9 +1,9 @@
 import type { LoginCredentials, SignupData, User } from '../types/user'
-import { apiFetch, clearAuthUser, readApiError, saveAuthUser } from './apiClient'
+import { apiFetch, apiUrl, clearAuthUser, readApiError, saveAuthUser } from './apiClient'
 
 export async function login(credentials: LoginCredentials): Promise<User> {
   const role = credentials.accountType.toUpperCase()
-  const response = await fetch('/api/auth/login', {
+  const response = await fetch(apiUrl('/api/auth/login'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -23,7 +23,7 @@ export async function login(credentials: LoginCredentials): Promise<User> {
 
 export async function signup(data: SignupData): Promise<User> {
   const endpoint = data.accountType === 'driver' ? '/api/auth/signup/driver' : '/api/auth/signup/customer'
-  const response = await fetch(endpoint, {
+  const response = await fetch(apiUrl(endpoint), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',

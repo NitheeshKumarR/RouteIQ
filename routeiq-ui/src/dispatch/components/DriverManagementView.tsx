@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { Assignment } from '../types/dispatch.types';
-import { apiFetch } from '../../services/apiClient';
+import { apiFetch, apiUrl } from '../../services/apiClient';
 import { MapPinIcon, BoxParcelIcon } from './Icons';
 
 interface DriverManagementViewProps {
@@ -226,7 +226,7 @@ export const DriverManagementView: React.FC<DriverManagementViewProps> = ({ assi
                       <div style={{ fontSize: 11, color: d.licenseExpired ? '#B72B3D' : 'var(--color-text-muted)' }}>
                         Exp: {d.licenseExpiryDate || '—'} {d.licenseExpired ? '(EXPIRED)' : ''}
                         {d.hasLicenseDocument && (
-                          <> · <a href={`/api/drivers/${d.id}/document`} target="_blank" rel="noreferrer">View Doc</a></>
+                          <> · <a href={apiUrl(`/api/drivers/${d.id}/document`)} target="_blank" rel="noreferrer">View Doc</a></>
                         )}
                       </div>
                     </td>

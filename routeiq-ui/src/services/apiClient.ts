@@ -1,6 +1,11 @@
 import type { User } from '../types/user'
 
 const AUTH_STORAGE_KEY = 'routeiq_auth_user'
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
+
+export function apiUrl(path: string): string {
+  return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`
+}
 
 export function saveAuthUser(user: User): void {
   try {
@@ -52,7 +57,7 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
     headers.set('Authorization', `Bearer ${token}`)
   }
 
-  const response = await fetch(url, {
+  const response = await fetch(apiUrl(url), {
     ...options,
     headers,
     credentials: 'include',
